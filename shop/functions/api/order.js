@@ -18,9 +18,9 @@ export async function onRequestGet({ request, env }) {
     }
     const { keys, total } = await purchasesFor(env, customer);
     const token = await makeToken(env, customer);
-    return json({ ok: true, first_name: first, email, total: total / 100, token, items: describe(keys) });
+    return json({ ok: true, first_name: first, email, total: total / 100, token, items: describe(keys), emailed: !!env.RESEND_API_KEY });
   } catch (e) {
     console.error('order error', e.message);
-    return fail('We could not load your order right now. Your purchase is safe; the links are also in your email.', 502);
+    return fail('We could not load your order right now. Your purchase is safe.', 502);
   }
 }

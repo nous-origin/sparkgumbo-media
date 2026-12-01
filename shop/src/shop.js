@@ -97,7 +97,7 @@
           h += '<h2>' + (links.length ? 'Also in your order' : (j.first_name ? 'Thank you, ' + esc(j.first_name) + '!' : 'Your downloads')) + '</h2>';
           h += (links.length ? '' : '<p>Tap a button to download. Print on regular letter paper.</p>') + '<ul class="sgord-list">' + rows + '</ul>';
         }
-        h += '<p class="sgord-keep">Your permanent downloads page: <a href="/library#t=' + encodeURIComponent(j.token) + '">bookmark this link</a>. We also emailed it to you.</p>';
+        h += '<p class="sgord-keep">Your permanent downloads page: <a href="/library#t=' + encodeURIComponent(j.token) + '">bookmark this link</a>.' + (j.emailed ? ' We also emailed it to you.' : '') + '</p>';
         show(h);
         if (sid && !token) {
           var k = 'sg_p_' + sid;
@@ -105,7 +105,7 @@
         }
       })
       .catch(function (j) {
-        show('<h2>Your downloads</h2><p>' + esc((j && j.message) || 'We could not load your downloads right now.') + ' Your purchase went through, and the link is in your email. Need help? <a href="mailto:hello@sparkgumbo.com">hello@sparkgumbo.com</a></p>');
+        show('<h2>Your downloads</h2><p>' + esc((j && j.message) || 'We could not load your downloads right now.') + ' Your purchase went through. Refresh this page in a minute, or email <a href="mailto:hello@sparkgumbo.com">hello@sparkgumbo.com</a> and we will send your files.</p>');
       });
   })();
 })();

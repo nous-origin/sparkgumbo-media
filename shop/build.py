@@ -187,7 +187,20 @@ ORDER_PANEL = '''
 '''
 
 
+# Systeme-era lines that sent buyers to email for add-on files. Add-ons now show right on the page.
+THANKS_COPY = [
+    ('Added the Reward Pack, Screen Time Plan or Teen Money Module? Those downloads are in your email.',
+     'Added the Reward Pack, Screen Time Plan or Teen Money Module? Their downloads are right below.'),
+    ('If you added Homeschool Money Skills, its download link is in your email.',
+     'If you added Homeschool Money Skills, its download is right below.'),
+    ('Lost your files later? Use the link in your receipt email to download them again.',
+     'Lost your files later? Bookmark your permanent downloads link below.'),
+]
+
+
 def thanks(body, theme='sg'):
+    for a, b in THANKS_COPY:
+        body = body.replace(a, b)
     # Order panel goes right after the first header if there is one, otherwise at the top.
     i = body.find('</header>')
     panel = ORDER_PANEL.replace('class="sgord"', f'class="sgord sgord--{theme}"')
