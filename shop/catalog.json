@@ -1,0 +1,53 @@
+{
+  "_note": "Prices in US cents. files = object keys in the R2 bucket bound as FILES. Edit here, then run: python3 build.py",
+  "products": {
+    "truce":        {"name": "The Gaming Money Truce", "price": 1700, "files": [["The Gaming Money Truce (main kit)", "The-Gaming-Money-Truce.pdf"], ["Task Ideas Guide", "Task-Ideas-Guide.pdf"]]},
+    "rewardpack":   {"name": "Printable Reward Pack", "price": 900, "files": [["Printable Reward Pack", "Printable-Reward-Pack.pdf"]]},
+    "screentime-truce": {"name": "Whole-House Screen Time Plan", "price": 3700, "files": [["Whole-House Screen Time Plan", "Whole-House-Screen-Time-Plan.pdf"], ["Teen Money Module (included)", "Teen-Money-Module.pdf"]]},
+    "teen":         {"name": "Teen Money Module", "price": 1900, "files": [["Teen Money Module", "Teen-Money-Module.pdf"]]},
+    "screentime":   {"name": "Screen Time Plan", "price": 3700, "files": [["Screen Time Plan", "Screen-Time-Plan.pdf"]]},
+    "levelup":      {"name": "Level Up Pack", "price": 1200, "files": [["Level Up Pack", "Level-Up-Pack.pdf"]]},
+    "complete":     {"name": "TRUCE Complete System", "price": 4700, "files": [["TRUCE Complete System (zip)", "TRUCE-Complete-System.zip"]]},
+    "allowance":    {"name": "Allowance and Earn-It Kit", "price": 1700, "files": [["Allowance and Earn-It Kit", "Allowance-and-Earn-It-Kit.pdf"]]},
+    "homeschool":   {"name": "Homeschool Money Skills", "price": 1900, "files": [["Homeschool Money Skills", "Homeschool-Money-Skills.pdf"]]},
+    "homeschool-addon": {"name": "Homeschool Money Skills (add-on)", "price": 1400, "files": [["Homeschool Money Skills", "Homeschool-Money-Skills.pdf"]]},
+    "chores":       {"name": "Family Chore and Routine System", "price": 1700, "files": [["Family Chore and Routine System", "Family-Chore-and-Routine-System.pdf"]]},
+    "cards":        {"name": "Visual Routine Cards", "price": 900, "files": [["Visual Routine Cards", "Visual-Routine-Cards.pdf"]]},
+    "planner":      {"name": "Homeschool Planner and Records", "price": 1900, "files": [["Homeschool Planner and Records", "Homeschool-Planner-and-Records.pdf"]]},
+    "calm":         {"name": "Calm-Down Cards", "price": 1200, "files": [["Calm-Down Cards", "Calm-Down-Cards.pdf"]]},
+    "kidmoney":     {"name": "Kid Money Bundle", "price": 3900, "files": [["Kid Money Bundle (zip)", "SparkGumbo-Kid-Money-Bundle.zip"]]},
+    "calmhome":     {"name": "Calm Home Bundle", "price": 2900, "files": [["Calm Home Bundle (zip)", "SparkGumbo-Calm-Home-Bundle.zip"]]},
+    "homeschoolfam":{"name": "Homeschool Family Bundle", "price": 4700, "files": [["Homeschool Family Bundle (zip)", "SparkGumbo-Homeschool-Family-Bundle.zip"]]},
+    "homebase":     {"name": "Home Base Complete System", "price": 3900, "files": [["Home Base Complete System (zip)", "Home-Base-Complete-System.zip"]]},
+    "hblevelup":    {"name": "Home Base Level Up Pack", "price": 1200, "files": [["Home Base Level Up Pack", "Home-Base-Level-Up-Pack.pdf"]]},
+    "moneyclub":    {"name": "Money Club Complete System", "price": 4700, "files": [["Money Club Complete System (zip)", "Money-Club-Complete-System.zip"]]},
+    "sgpack":       {"name": "Savings Goals and Giving Pack", "price": 1200, "files": [["Savings Goals and Giving Pack", "Savings-Goals-and-Giving-Pack.pdf"]]},
+    "studyhall":    {"name": "Study Hall Complete System", "price": 4500, "files": [["Study Hall Complete System (zip)", "Study-Hall-Complete-System.zip"]]},
+    "lifeskills":   {"name": "Life Skills Pack", "price": 1500, "files": [["Life Skills Pack", "Life-Skills-Pack.pdf"]]}
+  },
+  "checkouts": {
+    "truce-checkout":          {"product": "truce", "bump": "rewardpack", "next": "/truce-upgrade", "theme": "truce"},
+    "screen-time-plan":        {"product": "screentime", "bump": "rewardpack", "next": "/screen-time-plan-thanks", "theme": "truce"},
+    "reward-pack":             {"product": "rewardpack", "next": "/reward-pack-thanks", "theme": "truce"},
+    "level-up-pack":           {"product": "levelup", "next": "/level-up-pack-thanks", "theme": "truce"},
+    "truce-complete-checkout": {"product": "complete", "next": "/truce-complete-thanks", "theme": "truce"},
+    "allowance-checkout":      {"product": "allowance", "next": "/allowance-add-homeschool"},
+    "homeschool-checkout":     {"product": "homeschool", "next": "/homeschool-thanks"},
+    "chore-system":            {"product": "chores", "next": "/chore-system-thanks"},
+    "routine-cards":           {"product": "cards", "next": "/routine-cards-thanks"},
+    "homeschool-planner":      {"product": "planner", "next": "/homeschool-planner-thanks"},
+    "calm-down-cards":         {"product": "calm", "next": "/calm-down-cards-thanks"},
+    "homeschool-family-bundle":{"product": "homeschoolfam", "next": "/homeschool-family-bundle-thanks"},
+    "home-base":               {"product": "homebase", "next": "/home-base-thanks"},
+    "home-base-level-up":      {"product": "hblevelup", "next": "/home-base-level-up-thanks"},
+    "money-club":              {"product": "moneyclub", "next": "/money-club-thanks"},
+    "savings-and-giving":      {"product": "sgpack", "next": "/savings-and-giving-thanks"},
+    "study-hall":              {"product": "studyhall", "next": "/study-hall-thanks"},
+    "life-skills":             {"product": "lifeskills", "next": "/life-skills-thanks"}
+  },
+  "upsells": {
+    "truce-upgrade":            {"product": "screentime-truce", "after": ["truce-checkout"], "yes": "/truce-thanks", "no": "/truce-teen-offer"},
+    "truce-teen-offer":         {"product": "teen", "after": ["truce-checkout"], "yes": "/truce-thanks", "no": "/truce-thanks"},
+    "allowance-add-homeschool": {"product": "homeschool-addon", "after": ["allowance-checkout"], "yes": "/allowance-thanks", "no": "/allowance-thanks"}
+  }
+}
