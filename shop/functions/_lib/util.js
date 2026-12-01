@@ -28,7 +28,9 @@ function encode(obj, prefix, out = []) {
 
 export async function stripe(env, method, path, params, idempotencyKey) {
   if (!env.STRIPE_SECRET_KEY) throw new Error('STRIPE_SECRET_KEY is not set');
-  let url = `${env.STRIPE_API_BASE || 'https://api.stripe.com'}/v1/${path}`;
+  // STRIPE_API_BASE is only for local tests against tools/mock-stripe.mjs; it is ignored unless it points at localhost.
+  const base = /^http:\/\/127\.0\.0\.1:\d+$/.test(env.STRIPE_API_BASE || '') ? env.STRIPE_API_BASE : 'https://api.stripe.com';
+  let url = `${base}/v1/${path}`;
   const init = {
     method,
     headers: {
@@ -65,15 +67,30 @@ async function hmacHex(secret, msg) {
 }
 export { hmacHex };
 
+// Constant-time string compare, so a guessed signature can't be found byte by byte from response timing.
+export function safeEqual(a, b) {
+  a = String(a); b = String(b);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
+function orderSecret(env) {
+  // Fail closed: without a strong secret no download link can be made or accepted.
+  if (!env.ORDER_SECRET || env.ORDER_SECRET.length < 24) throw new Error('ORDER_SECRET missing or shorter than 24 characters');
+  return env.ORDER_SECRET;
+}
+
 export async function makeToken(env, customerId) {
-  return `${customerId}.${(await hmacHex(env.ORDER_SECRET, 'lib:' + customerId)).slice(0, 32)}`;
+  return `${customerId}.${(await hmacHex(orderSecret(env), 'lib:' + customerId)).slice(0, 32)}`;
 }
 export async function readToken(env, token) {
-  if (!token || !env.ORDER_SECRET) return null;
-  const [cus, sig] = String(token).split('.');
-  if (!cus || !sig || !cus.startsWith('cus_')) return null;
-  const good = (await hmacHex(env.ORDER_SECRET, 'lib:' + cus)).slice(0, 32);
-  return good === sig ? cus : null;
+  if (!token) return null;
+  const [cus, sig, extra] = String(token).split('.');
+  if (extra !== undefined || !/^cus_[A-Za-z0-9_]+$/.test(cus || '') || !/^[0-9a-f]{32}$/.test(sig || '')) return null;
+  let good;
+  try { good = (await hmacHex(orderSecret(env), 'lib:' + cus)).slice(0, 32); } catch { return null; }
+  return safeEqual(good, sig) ? cus : null;
 }
 
 // ---- Purchases for one Stripe customer ----
@@ -81,17 +98,19 @@ export async function readToken(env, token) {
 export async function purchasesFor(env, customerId) {
   const list = await stripe(env, 'GET', 'payment_intents', { customer: customerId, limit: 100, expand: ['data.latest_charge'] });
   const keys = [];
+  const pages = [];
   let total = 0;
   for (const pi of list.data) {
     if (pi.status !== 'succeeded') continue;
     const ch = pi.latest_charge;
-    if (ch && typeof ch === 'object' && ch.refunded) continue;
+    if (ch && typeof ch === 'object' && (ch.refunded || ch.disputed)) continue;
+    pages.push(pi.metadata?.sg_page);
     total += pi.amount_received || pi.amount || 0;
     for (const k of String(pi.metadata?.sg_products || '').split(',')) {
       if (k && catalog.products[k] && !keys.includes(k)) keys.push(k);
     }
   }
-  return { keys, total };
+  return { keys, total, pages };
 }
 
 export function describe(keys) {

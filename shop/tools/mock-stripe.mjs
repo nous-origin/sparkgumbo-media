@@ -16,7 +16,7 @@ http.createServer((req, res) => {
   let body = ''; req.on('data', (c) => (body += c)); req.on('end', () => {
     const u = new URL(req.url, 'http://x'); const p = parse(body);
     if (req.method === 'POST' && u.pathname === '/v1/checkout/sessions') {
-      const s = { id: id('cs'), payment_status: 'unpaid', customer: p.customer || null, customer_email: p.customer_email, metadata: p.metadata || {}, pid: p.payment_intent_data || {}, success_url: p.success_url,
+      const s = { id: id('cs'), created: Math.floor(Date.now() / 1000) - (+process.env.AGE || 0), payment_status: 'unpaid', customer: p.customer || null, customer_email: p.customer_email, metadata: p.metadata || {}, pid: p.payment_intent_data || {}, success_url: p.success_url,
         amount: Object.values(p.line_items || {}).reduce((a, li) => a + Number(li.price_data.unit_amount), 0) };
       s.url = `http://127.0.0.1:12111/pay?cs=${s.id}`; sessions[s.id] = s; return send(res, 200, s);
     }

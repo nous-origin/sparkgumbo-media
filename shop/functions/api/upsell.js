@@ -1,5 +1,7 @@
 // POST /api/upsell {sid, page}  One-click add-on charge using the card from the first checkout.
-import { catalog, json, fail, stripe, sessionInfo, origin } from '../_lib/util.js';
+import { catalog, json, fail, stripe, sessionInfo, origin, purchasesFor } from '../_lib/util.js';
+
+const WINDOW_SECONDS = 2 * 60 * 60; // add-ons can only be accepted within 2 hours of the first checkout
 
 export async function onRequestPost({ request, env }) {
   let body;
@@ -10,6 +12,12 @@ export async function onRequestPost({ request, env }) {
   let s;
   try { s = await sessionInfo(env, body.sid); } catch (e) { return fail('Could not find your order.', 502); }
   if (!s || !up.after.includes(s.metadata?.sg_page)) return fail('Could not find your order.', 404);
+  const yesUrl = `${origin(request, env)}${up.yes}?sid=${s.id}`;
+  if (!s.created || Date.now() / 1000 - s.created > WINDOW_SECONDS) return fail('This offer has expired. Your order is safe.', 410, { next: yesUrl });
+  try {
+    const { pages } = await purchasesFor(env, s.customer);
+    if (pages.includes(page)) return json({ ok: true, next: yesUrl, already: true });
+  } catch { return fail('Could not check your order. Your first order is safe.', 502); }
 
   const prod = catalog.products[up.product];
   const pi0 = s.payment_intent || {};

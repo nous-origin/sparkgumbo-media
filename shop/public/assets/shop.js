@@ -52,6 +52,7 @@
       }).catch(function (j) {
         err.textContent = (j && j.message) || 'We could not add that just now. Your first order is safe.'; err.hidden = false;
         b.disabled = false; b.textContent = label;
+        if (j && j.next) setTimeout(function () { location.href = j.next; }, 2500);
       });
     });
   });
@@ -60,7 +61,8 @@
   var panel = document.getElementById('sg-order');
   var links = document.querySelectorAll('a[data-file]');
   if (!panel && !links.length) return;
-  var token = qs.get('t');
+  // Download token only on the library page (kept in the #fragment, never sent to any server or tracker).
+  var token = location.pathname === '/library' ? (new URLSearchParams(location.hash.slice(1)).get('t') || store.get('sg_t')) : null;
   // On pages that already show download buttons, move the panel just below them.
   if (panel && links.length) {
     var box = links[links.length - 1];
@@ -95,7 +97,7 @@
           h += '<h2>' + (links.length ? 'Also in your order' : (j.first_name ? 'Thank you, ' + esc(j.first_name) + '!' : 'Your downloads')) + '</h2>';
           h += (links.length ? '' : '<p>Tap a button to download. Print on regular letter paper.</p>') + '<ul class="sgord-list">' + rows + '</ul>';
         }
-        h += '<p class="sgord-keep">Your permanent downloads page: <a href="/library?t=' + encodeURIComponent(j.token) + '">bookmark this link</a>. We also emailed it to you.</p>';
+        h += '<p class="sgord-keep">Your permanent downloads page: <a href="/library#t=' + encodeURIComponent(j.token) + '">bookmark this link</a>. We also emailed it to you.</p>';
         show(h);
         if (sid && !token) {
           var k = 'sg_p_' + sid;

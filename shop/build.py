@@ -88,8 +88,18 @@ def localize(s):
 
 
 # ---------------------------------------------------------------- page shell
+# Runs before any tracker: moves order ids and download tokens out of the address bar into this tab's
+# sessionStorage, so they are never sent to Google or Meta as part of the page URL.
+CLEAN_URL = ("<script>(function(){try{var u=new URL(location.href),q=u.searchParams,h=new URLSearchParams(u.hash.slice(1)),c=0;"
+             "if(q.get('sid')){sessionStorage.setItem('sg_sid',q.get('sid'));q.delete('sid');c=1}"
+             "var t=q.get('t')||h.get('t');if(t){sessionStorage.setItem('sg_t',t);q.delete('t');c=1}"
+             "if(c)history.replaceState(null,'',u.pathname+(q.toString()?'?'+q:'')+(t&&u.pathname=='/library'?'#t='+encodeURIComponent(t):''))}catch(e){}})();</script>")
+NO_TRACK = {'library'}
+
+
 def head(title, desc='', noindex=False, path=''):
     canon = SITE + ('/' + path if path else '/')
+    track = path not in NO_TRACK
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -100,9 +110,10 @@ def head(title, desc='', noindex=False, path=''):
 {f'<meta property="og:description" content="{html.escape(desc)}">' if desc else ''}
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="stylesheet" href="/assets/shop.css">
-<script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>
+{CLEAN_URL}
+{'' if not track else f'''<script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA4}');</script>
-<script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{PIXEL}');fbq('track','PageView');</script>
+<script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{PIXEL}');fbq('track','PageView');</script>'''}
 <script src="/assets/shop.js" defer></script>
 </head><body>
 '''

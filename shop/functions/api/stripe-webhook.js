@@ -1,15 +1,14 @@
 // POST /api/stripe-webhook  (Stripe events: checkout.session.completed, payment_intent.succeeded)
-import { json, hmacHex, makeToken, describe, catalog, origin } from '../_lib/util.js';
+import { json, hmacHex, makeToken, describe, catalog, origin, safeEqual } from '../_lib/util.js';
 import { sendDelivery, tagInKit } from '../_lib/email.js';
 
 async function verify(env, raw, header) {
   if (!env.STRIPE_WEBHOOK_SECRET || !header) return false;
-  const parts = Object.fromEntries(header.split(',').map((p) => p.split('=')));
-  const t = parts.t;
+  const t = (header.split(',').find((p) => p.startsWith('t=')) || '').slice(2);
   const sigs = header.split(',').filter((p) => p.startsWith('v1=')).map((p) => p.slice(3));
   if (!t || Math.abs(Date.now() / 1000 - Number(t)) > 600) return false;
   const expected = await hmacHex(env.STRIPE_WEBHOOK_SECRET, `${t}.${raw}`);
-  return sigs.includes(expected);
+  return sigs.some((sg) => safeEqual(sg, expected));
 }
 
 export async function onRequestPost({ request, env }) {
@@ -37,7 +36,7 @@ export async function onRequestPost({ request, env }) {
 
   const keys = String(meta.sg_products || '').split(',').filter((k) => catalog.products[k]);
   if (!keys.length || !customer) return json({ ok: true, skipped: true });
-  const library = `${origin(request, env)}/library?t=${await makeToken(env, customer)}`;
+  const library = `${origin(request, env)}/library#t=${await makeToken(env, customer)}`;
   const out = {};
   try { out.email = await sendDelivery(env, { to: email, first: meta.first_name, items: describe(keys), library, eventId: evt.id }); } catch (e) { console.error(e.message); out.email = 'error'; }
   try { out.kit = await tagInKit(env, { email, first: meta.first_name, keys }); } catch (e) { console.error(e.message); out.kit = 'error'; }

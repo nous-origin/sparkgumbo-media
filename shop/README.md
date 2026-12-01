@@ -9,7 +9,7 @@ The whole shop (home, TRUCE and every product funnel, blog, freebies, legal page
 | Pages, images, blog | Cloudflare Pages (static files from this folder) | The repo is the source of truth. The `public/` folder can be served by any static host (Netlify, GitHub Pages) in minutes. |
 | Checkout | Stripe Checkout (Stripe's own hosted payment page) | The buy box shows a friendly "checkout is taking a short break" note with an email link. Nothing breaks on the page and no card is charged. |
 | One-click add-ons | `functions/api/upsell.js` charges the card saved at checkout | If the bank wants a fresh confirmation (3-D Secure, Apple Pay), the buyer is sent through Stripe Checkout for just that add-on. If that fails too, the first order is untouched. |
-| Downloads | Product files in a private Cloudflare R2 bucket, streamed by `functions/api/dl.js` after checking the buyer's purchase in Stripe | Files are never public. Every buyer gets a permanent "Your downloads" page (`/library?t=...`). |
+| Downloads | Product files in a private Cloudflare R2 bucket, streamed by `functions/api/dl.js` after checking the buyer's purchase in Stripe | Files are never public. Every buyer gets a permanent "Your downloads" page (`/library#t=...`). |
 | Delivery email | Resend (optional), sent from the Stripe webhook | If email is down, the thank-you page and the downloads page still work. Stripe retries the webhook. |
 | Email list | Kit forms (unchanged), plus buyer tags from the webhook (optional) | Forms still show "thanks"; Kit outages never touch checkout. |
 | Tracking | GA4 `G-WXKJKC309G`, Meta pixel `2236655963875745` | InitiateCheckout on the buy button, Purchase once per order with the real total. |
@@ -40,7 +40,7 @@ No page depends on a single vendor's page builder. A locked account at one vendo
 3. **Stripe**: Developers → API keys → create a restricted key with write access to Checkout Sessions, Customers and PaymentIntents (or use the secret key). Developers → Webhooks → add endpoint `https://www.sparkgumbo.com/api/stripe-webhook` with events `checkout.session.completed` and `payment_intent.succeeded`.
 4. **Environment variables** (Pages → Settings → Variables, mark the keys as secrets):
    - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
-   - `ORDER_SECRET`: any long random string (signs download links; never change it after launch or old links stop working)
+   - `ORDER_SECRET`: a random string of at least 24 characters (signs download links; never change it after launch or old links stop working; downloads refuse to work without it)
    - `SITE_URL` = `https://www.sparkgumbo.com`
    - optional `RESEND_API_KEY` (delivery emails; needs Resend's DNS records on sparkgumbo.com), `EMAIL_FROM`
    - optional `KIT_API_KEY`, `KIT_BUYER_TAG_ID`, `KIT_PRODUCT_TAGS` (JSON like `{"truce":"123"}`)
@@ -57,3 +57,13 @@ node tools/mock-stripe.mjs &
 npx wrangler@3 pages dev public --binding STRIPE_SECRET_KEY=sk_test_x --binding STRIPE_API_BASE=http://127.0.0.1:12111 --binding ORDER_SECRET=dev
 ```
 Buy on `/truce-checkout`, the mock "pays", and the flow continues through the add-ons to the thank-you page and real downloads from local R2 (`wrangler r2 object put sparkgumbo-files/<file> --file <path> --local`).
+
+## Security notes
+
+- Product files live only in the private R2 bucket. They are not in this repo, not in `public/`, and have no public URL. The only way out is `/api/dl`, which checks a signed buyer token and then asks Stripe, live, whether that buyer paid for a product containing that file. Refunded or disputed payments lose access automatically.
+- Buyer tokens are `<Stripe customer id>.<HMAC-SHA256 signature>` made with `ORDER_SECRET`, compared in constant time. They can't be guessed or edited to reach another buyer's files.
+- Order ids and tokens are moved out of the address bar before Google or Meta scripts load, and the library page has no trackers, so they never reach analytics. The token sits in the `#fragment`, which browsers never send to servers.
+- One-click add-ons only work within 2 hours of the first checkout, only for the add-ons that follow that checkout, and never charge the same add-on twice.
+- The Stripe webhook rejects any request without a valid Stripe signature from the last 10 minutes.
+- Secrets (Stripe key, webhook secret, ORDER_SECRET, Resend and Kit keys) live only in Cloudflare's encrypted environment variables.
+- Links don't expire, so a buyer could share theirs, same as with Systeme's file links. Each download is checked against Stripe, and a refund revokes it.
