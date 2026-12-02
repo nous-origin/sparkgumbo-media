@@ -38,6 +38,11 @@ LOCAL_CDN = {  # Systeme file CDN images we have local copies of
     '6afa8291c06c44.36720096_truce-kit-hero.jpg': 'src/media/truce-kit-hero.jpg',
     '6afa8291b02756.18027670_truce-kit-pages.jpg': 'src/media/truce-kit-pages.jpg',
     '6afd5ba0558b12.41402459_Earn-Menu-Free-Printable.pdf': 'src/media/Earn-Menu-Free-Printable.pdf',
+    '6afde4d183cd64.19385702_blog-truce-kit.jpg': 'src/media/blog-truce-kit.jpg',
+    '6afde4d1885b60.40413096_blog-truce-earn-menu.jpg': 'src/media/blog-truce-earn-menu.jpg',
+    '6afde4d18f35c6.30125009_blog-truce-tracker.jpg': 'src/media/blog-truce-tracker.jpg',
+    '6afde4e30a1f91.07924646_blog-screen-time-plan.jpg': 'src/media/blog-screen-time-plan.jpg',
+    '6afde4e4ad7f81.94761324_blog-reward-pack.jpg': 'src/media/blog-reward-pack.jpg',
 }
 PAID_FILES = {f for p in P.values() for _, f in p['files']}
 CDN_RE = re.compile(r'https://d1yei2z3i6k35z\.cloudfront\.net/19739689/([^"\'\s)&<>]+)')

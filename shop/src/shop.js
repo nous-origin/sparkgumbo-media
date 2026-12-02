@@ -99,9 +99,10 @@
         }
         h += '<p class="sgord-keep">Your permanent downloads page: <a href="/library#t=' + encodeURIComponent(j.token) + '">bookmark this link</a>.' + (j.emailed ? ' We also emailed it to you.' : '') + '</p>';
         show(h);
-        if (sid && !token) {
-          var k = 'sg_p_' + sid;
-          try { if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); track('Purchase', { id: sid, fb: { value: j.total, currency: 'USD' }, ga: 'purchase', gap: { transaction_id: sid, value: j.total, currency: 'USD' } }); } } catch (e) {}
+        // Purchase fires once per Stripe session, only for paid live-mode orders (never test buys or reloads).
+        if (sid && !token && j.purchase && j.purchase.live) {
+          var k = 'sg_p_' + sid, v = j.purchase.value;
+          try { if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); track('Purchase', { id: sid, fb: { value: v, currency: 'USD' }, ga: 'purchase', gap: { transaction_id: sid, value: v, currency: 'USD' } }); } } catch (e) {}
         }
       })
       .catch(function (j) {
