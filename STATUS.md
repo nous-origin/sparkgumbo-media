@@ -18,7 +18,7 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 | Check | Status | Date | Proof |
 |---|---|---|---|
 | Real phone purchase shows in Stripe | NOT VERIFIED | | needs G to buy on a phone |
-| Buyer shows in saved leads | FAIL | 2026-12-02 | no lead store existed; Kit buyer tagging off (`KIT_API_KEY` not set, /api/health) |
+| Buyer shows in saved leads | FIX BUILT, NOT LIVE | 2026-12-02 | D1 lead log `sparkgumbo-leads` works on the preview build (test row saved via /api/lead, then deleted). Goes live when G approves the publish. |
 | Meta logs a Purchase for it | NOT VERIFIED | | Dec 1 Meta showed 2 Purchases from Stripe TEST buys, so past data is unreliable |
 | Buyer receives the download (page) | NOT VERIFIED | | thank-you page + /library show downloads after payment |
 | Buyer receives the download (email) | FAIL | 2026-12-02 | `/api/health` says `"email":false` (no RESEND_API_KEY) |
@@ -31,6 +31,13 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 4. **Meta Purchase is browser-only.** It fires on the page after payment. If the buyer closes the page early or blocks trackers, Meta never hears about the sale. A server-side Purchase (Meta Conversions API) needs a Meta access token from G.
 5. Ads: 5+ checkout starts with zero purchases hit the money-limit rule. Coordinator asked the ads thread to pause all ads (status: check with ads thread).
 6. Kit trial lapsed 2026-12-02 06:22 UTC (`on_trial:false`, no renewal date). Free-printable form 10215541 still needs checking.
+
+## Breaker + Buyer results, 2026-12-02 (live site, before fixes)
+
+Breaker FAILs: no order email (RESEND_API_KEY missing); /truce-upgrade and /truce-teen-offer told non-buyers "kit is on its way to your inbox"; /truce-thanks and /library told buyers "link is in your email"; no ViewContent event on /truce; checkout said "Card, Apple Pay and Google Pay" but Stripe shows more. PASS: no downloads without paying, no early Purchase event, phone layout, links, validation, bump total ($17 → $26), Stripe live with right name and amounts, cancel returns to checkout, policy pages, freebie form + Lead event.
+Buyer: would NOT pay yet. Reasons in order: "Peek inside" did nothing; no page count; only 2 reviews, both friends; free Earn Menu sits right before the last buy button; 15-second clip has blank frames; Klarna/"Bank $5 back" on Stripe look odd.
+Fixed on branch claude/project-thread-4sxz0s (preview only, not live): Peek inside scrolls to What's inside, ViewContent fires on sales pages, honest upsell/download copy, payment-methods line, lead log.
+Cleanup owed: 2 abandoned live Stripe Checkout sessions (expire on their own after 24h), Kit test signup hello+breaker@sparkgumbo.com.
 
 ## Gate history
 
