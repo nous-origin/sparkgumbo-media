@@ -1,10 +1,10 @@
 // GET /api/health  Quick check used by the status note on checkout pages and by uptime monitors.
 // Shows only whether settings exist (never their values), so setup problems are easy to spot.
-import { json } from '../_lib/util.js';
+import { json, stripe } from '../_lib/util.js';
 
 const EXPECTED = ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'ORDER_SECRET', 'SITE_URL', 'RESEND_API_KEY', 'KIT_API_KEY', 'MAINTENANCE_CHECKOUT'];
 
-export function onRequestGet({ env }) {
+export async function onRequestGet({ env }) {
   const key = typeof env.STRIPE_SECRET_KEY === 'string' ? env.STRIPE_SECRET_KEY.trim() : '';
   const settings = {};
   for (const name of EXPECTED) settings[name] = typeof env[name] === 'string' && env[name].trim() !== '';
@@ -18,6 +18,8 @@ export function onRequestGet({ env }) {
     email: !!env.RESEND_API_KEY,
     settings,
     lookalikes,
-    version: 2,
+    order_secret: !env.ORDER_SECRET ? 'missing' : (env.ORDER_SECRET.length < 24 ? 'too-short' : 'ok'),
+    stripe_connection: key ? await stripe(env, 'GET', 'checkout/sessions', { limit: 1 }).then(() => 'ok', (e) => 'error: ' + e.message) : 'no-key',
+    version: 3,
   });
 }

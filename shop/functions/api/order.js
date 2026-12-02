@@ -21,6 +21,6 @@ export async function onRequestGet({ request, env }) {
     return json({ ok: true, first_name: first, email, total: total / 100, token, items: describe(keys), emailed: !!env.RESEND_API_KEY });
   } catch (e) {
     console.error('order error', e.message);
-    return fail('We could not load your order right now. Your purchase is safe.', 502);
+    return fail('We could not load your order right now. Your purchase is safe.', 502, { detail: String(e.message || '').slice(0, 200) });
   }
 }
