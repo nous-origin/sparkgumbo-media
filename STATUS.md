@@ -49,6 +49,8 @@ Cleanup owed: 2 abandoned live Stripe Checkout sessions (expire on their own aft
 
 ## Gate history
 
+- 2026-12-02 21:21 UTC: G asked to turn ads back on before the Meta Purchase check was verified (owner override of rule 3). Ads thread resumes them at the old budget with the money limits.
+
 - 2026-12-02 ~12:00 UTC: fixes live (lead log, ViewContent, Peek inside, wording, cache-busting for shop.js). Live Breaker re-run: checkout reaches live Stripe at the right amounts, leads saved, ViewContent verified after cache fix. Peek inside verified live: one tap puts What's inside at the top of the screen. Waiting: G does Resend sign-up (morning of Dec 2), then the phone purchase.
 - 2026-12-02: STATUS created. Breaker + Buyer runs started on https://sparkgumbo.pages.dev/truce (same deployment as www).
 
