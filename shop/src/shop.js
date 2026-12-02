@@ -6,6 +6,11 @@
   if (qs.get('sid')) store.set('sg_sid', qs.get('sid'));
   function money(c) { return '$' + (c % 100 ? (c / 100).toFixed(2) : c / 100); }
   function track(ev, data) { try { if (window.fbq) fbq('track', ev, data.fb || {}, data.id ? { eventID: data.id } : undefined); } catch (e) {} try { if (window.gtag) gtag('event', data.ga, data.gap || {}); } catch (e) {} }
+  // Sales pages (they link to a checkout page): tell Meta and GA someone viewed the offer.
+  if (!/-checkout$/.test(location.pathname) && document.querySelector('a[href$="-checkout"], a[href*="-checkout?"]')) {
+    var vc = { content_name: document.title.split('|')[0].trim(), content_type: 'product' };
+    track('ViewContent', { fb: vc, ga: 'view_item', gap: { item_name: vc.content_name } });
+  }
   function post(url, data) {
     return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
@@ -73,7 +78,7 @@
   var card = panel && panel.querySelector('.sgord-card');
   function show(h) { if (card) card.innerHTML = h; }
   if (!sid && !token) {
-    show('<h2>Your downloads</h2><p>Your download link is in your email from hello@sparkgumbo.com. Can\'t find it? Email <a href="mailto:hello@sparkgumbo.com">hello@sparkgumbo.com</a> and we\'ll resend it.</p>');
+    show('<h2>Your downloads</h2><p>Your downloads appear here right after checkout, and your permanent download link is emailed from hello@sparkgumbo.com. Can\'t find it? Email <a href="mailto:hello@sparkgumbo.com">hello@sparkgumbo.com</a> and we\'ll resend it.</p>');
     links.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); alertBox(); }); });
     return;
   }

@@ -14,6 +14,7 @@ img{max-width:100%}
 [data-dc-tpl="16"]{order:1;font-size:38px!important;line-height:1.02!important}
 [data-dc-tpl="26"]{order:2;flex:none!important;aspect-ratio:auto!important;height:150px;position:relative;overflow:hidden}
 [data-dc-tpl="26"] img{object-position:center 18%}
+[data-dc-tpl="26"]{cursor:pointer}
 [data-dc-tpl="26"]::after{content:'Peek inside';position:absolute;left:0;right:0;bottom:0;padding:34px 12px 8px;background:linear-gradient(rgba(255,243,214,0),rgba(255,243,214,.96) 62%);font:700 14px 'Atkinson Hyperlegible',sans-serif;color:#2E1A3D;text-align:center;border-radius:0 0 18px 18px}
 [data-dc-tpl="18"]{order:3;align-items:stretch!important;margin-top:0!important}
 [data-dc-tpl="19"]{max-width:none!important;min-height:56px!important}
@@ -200,3 +201,4 @@ img{max-width:100%}
       <a data-dc-tpl="217" href="#offer" style="flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 48px; padding: 0px 22px; background: rgb(39, 179, 108); color: rgb(46, 26, 61); border-radius: 999px; font: 700 16px &quot;Atkinson Hyperlegible&quot;, sans-serif; text-decoration: none;">Get the kit</a>
     </div>
   </div></div>
+<script>(function(){var p=document.querySelector('[data-dc-tpl="26"]'),t=document.querySelector('[data-screen-label="What\'s inside"]');if(p&&t){p.setAttribute('role','button');p.setAttribute('tabindex','0');p.setAttribute('aria-label','Peek inside the kit');var go=function(){t.scrollIntoView({behavior:'smooth'});};p.addEventListener('click',go);p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});}})();</script>
