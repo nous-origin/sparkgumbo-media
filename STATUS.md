@@ -21,11 +21,11 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 | Buyer shows in saved leads | LIVE, partly verified | 2026-12-02 | Published 11:50 UTC (G approved). Live Breaker run saved a `checkout_started` row (livemode 1, $26) and a `signup` row in D1 `sparkgumbo-leads`; test rows deleted. The `purchase` row needs a real payment. |
 | Meta logs a Purchase for it | NOT VERIFIED | | Dec 1 Meta showed 2 Purchases from Stripe TEST buys, so past data is unreliable |
 | Buyer receives the download (page) | NOT VERIFIED | | thank-you page + /library show downloads after payment |
-| Buyer receives the download (email) | FAIL | 2026-12-02 | `/api/health` says `"email":false` (no RESEND_API_KEY) |
+| Buyer receives the download (email) | SET UP, NOT VERIFIED | 2026-12-02 | G set up Resend + RESEND_API_KEY ~20:55 UTC; /api/health shows `"email":true`; resend._domainkey TXT and send.sparkgumbo.com records resolve publicly; Hostinger root MX untouched. Needs a real purchase to prove an email arrives. |
 
 ## Open problems (bad news first)
 
-1. **No delivery email.** Buyers only get the download on the thank-you page. If they close the tab they have nothing in their inbox. Needs a Resend account + DNS records + `RESEND_API_KEY` (G).
+1. ~~No delivery email~~ Resend connected 2026-12-02 ~20:55 UTC (email:true). Not proven until a real order sends one.
 2. ~~No saved leads~~ Fixed 2026-12-02: D1 lead log live (checkout starts, paid orders, upsells, freebie signups). Query with the Cloudflare D1 tool, database id 7983c764-e707-44f7-af06-e20f4702e029.
 3. **Stale DNS for some visitors.** Public DNS points sparkgumbo.com at Cloudflare (new shop), but G's own computer still gets the old Systeme site for www.sparkgumbo.com (checked 2026-12-02 10:20 UTC). Some visitors' internet providers may do the same for up to ~48h after the Dec 2 nameserver move, so they see the old Systeme funnel.
 4. **Meta Purchase is browser-only.** It fires on the page after payment. If the buyer closes the page early or blocks trackers, Meta never hears about the sale. A server-side Purchase (Meta Conversions API) needs a Meta access token from G.
