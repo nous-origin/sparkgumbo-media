@@ -1,6 +1,7 @@
 // POST /api/checkout  {page, first_name, email, bump}
 // Creates a Stripe Checkout Session and returns its URL.
 import { catalog, json, fail, stripe, origin } from '../_lib/util.js';
+import { saveLead } from '../_lib/leads.js';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -40,6 +41,8 @@ export async function onRequestPost({ request, env }) {
       success_url: `${base}${cfg.next}?sid={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/${page}?canceled=1`,
     });
+    await saveLead(env, { kind: 'checkout_started', email, first_name: first, page, products: keys.join(','),
+      amount_cents: keys.reduce((n, k) => n + catalog.products[k].price, 0), livemode: session.livemode, ref: session.id });
     return json({ ok: true, url: session.url });
   } catch (e) {
     console.error('checkout error', e.message);

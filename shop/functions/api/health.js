@@ -15,11 +15,12 @@ export async function onRequestGet({ env }) {
     checkout: env.MAINTENANCE_CHECKOUT === 'on' ? 'maintenance' : (key ? 'ready' : 'not-configured'),
     stripe_mode: key.startsWith('sk_live_') || key.startsWith('rk_live_') ? 'live' : (key ? 'test' : 'none'),
     files: !!env.FILES,
+    leads: !!env.LEADS,
     email: !!env.RESEND_API_KEY,
     settings,
     lookalikes,
     order_secret: !env.ORDER_SECRET ? 'missing' : (env.ORDER_SECRET.length < 24 ? 'too-short' : 'ok'),
     stripe_connection: key ? await stripe(env, 'GET', 'checkout/sessions', { limit: 1 }).then(() => 'ok', (e) => 'error: ' + e.message) : 'no-key',
-    version: 5,
+    version: 6,
   });
 }

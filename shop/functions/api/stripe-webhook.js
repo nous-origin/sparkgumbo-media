@@ -1,6 +1,7 @@
 // POST /api/stripe-webhook  (Stripe events: checkout.session.completed, payment_intent.succeeded)
 import { json, hmacHex, makeToken, describe, catalog, origin, safeEqual } from '../_lib/util.js';
 import { sendDelivery, tagInKit } from '../_lib/email.js';
+import { saveLead } from '../_lib/leads.js';
 
 async function verify(env, raw, header) {
   if (!env.STRIPE_WEBHOOK_SECRET || !header) return false;
@@ -38,6 +39,10 @@ export async function onRequestPost({ request, env }) {
   if (!keys.length || !customer) return json({ ok: true, skipped: true });
   const library = `${origin(request, env)}/library#t=${await makeToken(env, customer)}`;
   const out = {};
+  out.lead = await saveLead(env, {
+    kind: meta.sg_kind === 'upsell' ? 'upsell_paid' : 'purchase', email, first_name: meta.first_name, page: meta.sg_page,
+    products: keys.join(','), amount_cents: obj.amount_total ?? obj.amount_received ?? obj.amount, livemode: obj.livemode, ref: obj.id,
+  });
   try { out.email = await sendDelivery(env, { to: email, first: meta.first_name, items: describe(keys), library, eventId: evt.id }); } catch (e) { console.error(e.message); out.email = 'error'; }
   try { out.kit = await tagInKit(env, { email, first: meta.first_name, keys }); } catch (e) { console.error(e.message); out.kit = 'error'; }
   // A failed email returns 500 so Stripe retries the event later.
