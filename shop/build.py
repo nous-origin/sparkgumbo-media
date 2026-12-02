@@ -102,7 +102,7 @@ CLEAN_URL = ("<script>(function(){try{var u=new URL(location.href),q=u.searchPar
 NO_TRACK = {'library'}
 
 
-def head(title, desc='', noindex=False, path=''):
+def head(title, desc='', noindex=False, path='', image=''):
     canon = SITE + ('/' + path if path else '/')
     track = path not in NO_TRACK
     return f'''<!doctype html>
@@ -112,7 +112,7 @@ def head(title, desc='', noindex=False, path=''):
 {f'<meta name="description" content="{html.escape(desc)}">' if desc else ''}
 {'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{canon}">'}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:site_name" content="SparkGumbo">
-{f'<meta property="og:description" content="{html.escape(desc)}">' if desc else ''}
+{f'<meta property="og:description" content="{html.escape(desc)}">' if desc else ''}{f'<meta property="og:image" content="{html.escape(image)}"><meta name="twitter:card" content="summary_large_image">' if image else ''}
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="stylesheet" href="/assets/shop.css">
 {CLEAN_URL}
@@ -127,9 +127,9 @@ def head(title, desc='', noindex=False, path=''):
 TAIL = '\n</body></html>\n'
 
 
-def write(path, title, body, desc='', noindex=False):
+def write(path, title, body, desc='', noindex=False, image=''):
     body = localize(body)
-    doc = head(title, desc, noindex, path) + '<div class="sg-blk">' + body + '</div>' + TAIL
+    doc = head(title, desc, noindex, path, image) + '<div class="sg-blk">' + body + '</div>' + TAIL
     f = OUT / (path + '.html' if path else 'index.html')
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(doc)
@@ -227,8 +227,26 @@ FRAME_END = about[about.index('</main>'):]
 FIX = block('header-fix.html')
 
 
-def framed(path, title, inner, desc='', noindex=False):
-    write(path, title, FRAME_TOP + inner + FRAME_END + FIX, desc, noindex)
+def framed(path, title, inner, desc='', noindex=False, image='', tail=''):
+    write(path, title, FRAME_TOP + inner + FRAME_END + FIX + tail, desc, noindex, image)
+
+
+def unsplash(pid, w):
+    # Free photos from Unsplash (Unsplash License: free for commercial use), served from Unsplash's image CDN
+    return f'https://images.unsplash.com/{pid}?w={w}&q=70&auto=format&fit=crop&ar=16:9'
+
+
+BLOG_OPTIN = ('<aside class="sgpost-optin optin" data-src="blog-{slug}"><h2>Get a free printable</h2>'
+              '<p>The Earn Menu from our TRUCE kit: list the jobs your kids can do and what each one is worth. Fill it in on screen or print it.</p>'
+              '<form class="sg-optin" novalidate><label class="sr" for="em-blog-{slug}">Email</label><div class="row">'
+              '<input type="text" name="first_name" placeholder="First name (optional)" autocomplete="given-name">'
+              '<input id="em-blog-{slug}" type="email" name="email_address" placeholder="Your email" required autocomplete="email">'
+              '<button type="submit">Send me the Earn Menu</button></div>'
+              '<p class="fine">You\'ll also get occasional emails from SparkGumbo with new printables and ideas. Unsubscribe any time. See our <a href="/privacy-policy">privacy policy</a>.</p>'
+              '<p class="err" hidden>Please enter a valid email address.</p></form>'
+              '<div class="done" hidden><p><b>Thanks! Your printable is ready.</b></p>'
+              '<a class="btn" href="https://d1yei2z3i6k35z.cloudfront.net/19739689/6afd5ba0558b12.41402459_Earn-Menu-Free-Printable.pdf" target="_blank" rel="noopener">Download the Earn Menu (PDF)</a>'
+              '<p class="fine">We\'ll email you new printables now and then.</p></div></aside>')
 
 
 # ================================================================ build
@@ -298,8 +316,12 @@ def build():
     posts = json.loads(block('blog-posts.json'))
     cards = []
     for p in posts:
-        framed(f"blog/{p['path']}", p['title'] + ' | SparkGumbo', f'<article class="sgpost"><p class="sgpost-cat">{html.escape(p.get("category", ""))}</p><h1>{html.escape(p["title"])}</h1>{p["html"]}</article>', p.get('description', ''))
-        cards.append(f'<a class="sgbl-card" href="/blog/{p["path"]}"><span>{html.escape(p.get("category", ""))}</span><b>{html.escape(p["title"])}</b><small>{html.escape(p.get("description", ""))}</small></a>')
+        hero, alt = p.get('hero', ''), p.get('heroAlt', '')
+        fig = f'<figure class="sgpost-hero"><img src="{unsplash(hero, 1200)}" srcset="{unsplash(hero, 720)} 720w, {unsplash(hero, 1200)} 1200w" sizes="(max-width:760px) 100vw, 760px" alt="{html.escape(alt)}" width="1200" height="675" fetchpriority="high"><figcaption>Photo via Unsplash</figcaption></figure>' if hero else ''
+        framed(f"blog/{p['path']}", p['title'] + ' | SparkGumbo', f'<article class="sgpost"><p class="sgpost-cat">{html.escape(p.get("category", ""))}</p><h1>{html.escape(p["title"])}</h1>{fig}{p["html"]}{BLOG_OPTIN.format(slug=p["path"])}</article>', p.get('description', ''),
+               image=unsplash(hero, 1200) if hero else '', tail=optin)
+        thumb = f'<img src="{unsplash(hero, 640)}" alt="" loading="lazy" width="640" height="360">' if hero else ''
+        cards.append(f'<a class="sgbl-card" href="/blog/{p["path"]}">{thumb}<span>{html.escape(p.get("category", ""))}</span><b>{html.escape(p["title"])}</b><small>{html.escape(p.get("description", ""))}</small></a>')
     framed('blog', 'Blog | SparkGumbo', '<div class="sgbl"><h1>The SparkGumbo blog</h1><p class="lead">Simple systems for game money, allowance, chores, screen time and homeschool.</p><div class="sgbl-grid">' + ''.join(reversed(cards)) + '</div></div>',
            'Simple family systems for game money, allowance, chores, screen time and homeschool.')
 
