@@ -7,7 +7,7 @@ Pages come from src/blocks (the raw HTML blocks that ran on Systeme) and are wra
 HTML document with the shared head (GA4 + Meta pixel), plus the self-hosted checkout, one-click
 upsell and download pieces from src/shop.js and src/shop.css.
 """
-import html, json, re, shutil, subprocess, sys
+import hashlib, html, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -102,6 +102,10 @@ CLEAN_URL = ("<script>(function(){try{var u=new URL(location.href),q=u.searchPar
 NO_TRACK = {'library'}
 
 
+# Changes whenever shop.js or shop.css changes, so browsers never keep an old copy after a deploy.
+ASSET_V = hashlib.sha1(b''.join((Path(__file__).parent / 'src' / f).read_bytes() for f in ('shop.js', 'shop.css'))).hexdigest()[:10]
+
+
 def head(title, desc='', noindex=False, path='', image=''):
     canon = SITE + ('/' + path if path else '/')
     track = path not in NO_TRACK
@@ -114,12 +118,12 @@ def head(title, desc='', noindex=False, path='', image=''):
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:site_name" content="SparkGumbo">
 {f'<meta property="og:description" content="{html.escape(desc)}">' if desc else ''}{f'<meta property="og:image" content="{html.escape(image)}"><meta name="twitter:card" content="summary_large_image">' if image else ''}
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
-<link rel="stylesheet" href="/assets/shop.css">
+<link rel="stylesheet" href="/assets/shop.css?v={ASSET_V}">
 {CLEAN_URL}
 {'' if not track else f'''<script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA4}');</script>
 <script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{PIXEL}');fbq('track','PageView');</script>'''}
-<script src="/assets/shop.js" defer></script>
+<script src="/assets/shop.js?v={ASSET_V}" defer></script>
 </head><body>
 '''
 
