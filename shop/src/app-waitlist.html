@@ -1,0 +1,16 @@
+<div class="legal">
+<h1>The TRUCE app is coming.</h1>
+<p class="lead">A simple parent app for the Gaming Money Truce: one-tap approvals, the monthly cap, payday reminders and level progress. Parent accounts only. We never collect information from or about your kids.</p>
+<div id="sg-wl" style="margin:28px 0;padding:22px;border:2px solid #DDE2F2;border-radius:18px;background:#F4F6FF;max-width:560px">
+<form id="sg-wl-f" novalidate>
+<p style="margin:0 0 12px;font-weight:800">Join the waitlist</p>
+<input name="first_name" placeholder="First name" autocomplete="given-name" style="width:100%;font:inherit;padding:12px 14px;border:2px solid #DDE2F2;border-radius:12px;margin:0 0 10px">
+<input name="email_address" type="email" placeholder="Email" autocomplete="email" required style="width:100%;font:inherit;padding:12px 14px;border:2px solid #DDE2F2;border-radius:12px;margin:0 0 12px">
+<button class="btn" type="submit">Save my spot</button>
+<p class="err" hidden style="color:#B42318;font-weight:700;margin:10px 0 0">Please check your email address.</p>
+</form>
+<p id="sg-wl-done" hidden style="margin:0;font-weight:800">You're on the list. We'll email you when early access opens.</p>
+</div>
+<p>Already using TRUCE? Tell us what you'd want the app to do: <a href="mailto:hello@sparkgumbo.com">hello@sparkgumbo.com</a></p>
+</div>
+<script>(function(){var f=document.getElementById('sg-wl-f');f.addEventListener('submit',function(e){e.preventDefault();var em=f.email_address.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){f.querySelector('.err').hidden=false;return;}var d=new FormData();d.append('email_address',em);d.append('first_name',f.first_name.value.trim());d.append('tags[]','26179578');var fin=function(){f.hidden=true;document.getElementById('sg-wl-done').hidden=false;try{fbq('track','Lead',{content_name:'TRUCE app waitlist'})}catch(x){}};fetch('https://app.kit.com/forms/10216035/subscriptions',{method:'POST',body:d,mode:'no-cors'}).then(fin,fin);});})();</script>
