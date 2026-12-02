@@ -20,8 +20,8 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 | Real phone purchase shows in Stripe | PASS (indirect) | 2026-12-02 | G bought the $17 kit on a phone ~21:00 UTC. Stripe's signed live webhook (paid only) wrote D1 row id 6 `purchase` truce $17 livemode 1, session cs_live_bgAz…. Not looked at in the Stripe dashboard itself. G kept the money (no refund). |
 | Buyer shows in saved leads | PASS | 2026-12-02 | D1 rows id 5 `checkout_started` 21:00:02 and id 6 `purchase` 21:00:35 for G's phone order. Earlier: | 2026-12-02 | Published 11:50 UTC (G approved). Live Breaker run saved a `checkout_started` row (livemode 1, $26) and a `signup` row in D1 `sparkgumbo-leads`; test rows deleted. The `purchase` row needs a real payment. |
 | Meta logs a Purchase for it | NOT VERIFIED | 2026-12-02 | Pixel stats via Adspirer lag hours (latest bucket 04:00 CST). Re-check scheduled ~23:30 UTC. |
-| Buyer receives the download (page) | NOT VERIFIED | | thank-you page + /library show downloads after payment |
-| Buyer receives the download (email) | SET UP, NOT VERIFIED | 2026-12-02 | G set up Resend + RESEND_API_KEY ~20:55 UTC; /api/health shows `"email":true`; resend._domainkey TXT and send.sparkgumbo.com records resolve publicly; Hostinger root MX untouched. Needs a real purchase to prove an email arrives. |
+| Buyer receives the download (page) | PASS (by G) | 2026-12-02 | G reached the thank-you page on the phone order; email link works per G. |
+| Buyer receives the download (email) | PASS | 2026-12-02 | G confirmed the delivery email arrived in their inbox ~21:02 UTC after the phone purchase (Resend, from hello@sparkgumbo.com). |
 
 ## Open problems (bad news first)
 
