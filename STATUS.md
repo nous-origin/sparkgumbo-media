@@ -36,6 +36,7 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 
 - Meta logged 17 Purchases Nov 4 to Dec 1 with zero real Stripe sales: old Systeme thank-you pages + Stripe test buys. Past Meta purchase/CPA data is not trustworthy.
 - Risk still open: the old Systeme TRUCE funnel still carries pixel 2236655963875745 and can fire fake Purchases (stale-DNS visitors, Systeme's own domain). Fix: G removes the pixel or unpublishes the Systeme funnel (G does it; no Chrome automation on Systeme).
+- 21:18 UTC: G says the pixel code is removed from the Systeme funnels (not verified by Claude; the Systeme pages weren't reachable to check). Same time: G's computer now loads the NEW shop at www.sparkgumbo.com (stale DNS has cleared there).
 - Only diagnostic: "confirm domain sparkgumbo.pages.dev" (from our tests; ignore).
 - Event match quality 6.1/10 for Purchase/PageView ("update recommended"), Lead 8.3.
 
