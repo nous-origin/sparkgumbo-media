@@ -261,7 +261,7 @@ def build():
         write(p, f'{t} | SparkGumbo', block(p + '.html') + FIX)
 
     # --- TRUCE funnel
-    write('truce', 'The Gaming Money Truce | SparkGumbo', block('truce.html') + block('truce-animations.html') + block('truce-video.html') + block('truce-testimonials.html'),
+    write('truce', 'The Gaming Money Truce | SparkGumbo', block('truce.html') + block('truce-animations.html') + block('truce-video.html') + block('truce-testimonials.html') + optin,
           'End the daily game money ask. A printable family kit for in-game currency.')
     write('truce-checkout', 'Checkout: The Gaming Money Truce', hdr + block('truce-checkout-banner.html') + checkout_widget('truce-checkout'), noindex=True)
     write('truce-upgrade', 'One more thing before your download', hdr + block('truce-upgrade.html') + upsell_widget('truce-upgrade'), noindex=True)
