@@ -41,7 +41,7 @@ Cleanup owed: 2 abandoned live Stripe Checkout sessions (expire on their own aft
 
 ## Gate history
 
-- 2026-12-02 ~12:00 UTC: fixes live (lead log, ViewContent, Peek inside, wording, cache-busting for shop.js). Live Breaker re-run: checkout reaches live Stripe at the right amounts, leads saved, ViewContent verified after cache fix. Peek inside scroll verified only in code (test browser can't animate scrolling). Waiting: G does Resend sign-up (morning of Dec 2), then the phone purchase.
+- 2026-12-02 ~12:00 UTC: fixes live (lead log, ViewContent, Peek inside, wording, cache-busting for shop.js). Live Breaker re-run: checkout reaches live Stripe at the right amounts, leads saved, ViewContent verified after cache fix. Peek inside verified live: one tap puts What's inside at the top of the screen. Waiting: G does Resend sign-up (morning of Dec 2), then the phone purchase.
 - 2026-12-02: STATUS created. Breaker + Buyer runs started on https://sparkgumbo.pages.dev/truce (same deployment as www).
 
 ## Parking lot (one line each, no plans, open only at stage 4 or when G asks)
