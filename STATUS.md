@@ -3,7 +3,7 @@
 Read this before starting any task. Update it at the end of every work session.
 Copies: repo `STATUS.md` (branch claude/project-thread-4sxz0s) and project file `/mnt/project-files/STATUS.md`. The project file is the master.
 
-Last updated: 2026-12-02 (Stage 1 thread "Pass stage 1 TRUCE funnel gate")
+Last updated: 2026-12-02 23:35 UTC (Stage 1 thread "Pass stage 1 TRUCE funnel gate")
 
 ## Current stage
 
@@ -19,7 +19,7 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 |---|---|---|---|
 | Real phone purchase shows in Stripe | PASS (indirect) | 2026-12-02 | G bought the $17 kit on a phone ~21:00 UTC. Stripe's signed live webhook (paid only) wrote D1 row id 6 `purchase` truce $17 livemode 1, session cs_live_bgAz…. Not looked at in the Stripe dashboard itself. G kept the money (no refund). |
 | Buyer shows in saved leads | PASS | 2026-12-02 | D1 `sparkgumbo-leads` rows id 5 `checkout_started` 21:00:02 and id 6 `purchase` 21:00:35 UTC for G's phone order (lead log live since 11:50 UTC). |
-| Meta logs a Purchase for it | NOT VERIFIED | 2026-12-02 | Pixel stats via Adspirer lag hours (latest bucket 04:00 CST). Re-check scheduled ~23:30 UTC. |
+| Meta logs a Purchase for it | NOT VERIFIED | 2026-12-02 | 23:33 UTC re-check: pixel stats via Adspirer still end at the 05:00 CST bucket (10 hours behind), so the 15:00 CST order is not visible yet. Events Manager not reachable (G's Chrome offline). Re-check scheduled Dec 3 8 AM CST. |
 | Buyer receives the download (page) | PASS (by G) | 2026-12-02 | G reached the thank-you page on the phone order; email link works per G. |
 | Buyer receives the download (email) | PASS | 2026-12-02 | G confirmed the delivery email arrived in their inbox ~21:02 UTC after the phone purchase (Resend, from hello@sparkgumbo.com). |
 
