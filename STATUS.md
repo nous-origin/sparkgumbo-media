@@ -18,7 +18,7 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 | Check | Status | Date | Proof |
 |---|---|---|---|
 | Real phone purchase shows in Stripe | NOT VERIFIED | | needs G to buy on a phone |
-| Buyer shows in saved leads | FIX BUILT, NOT LIVE | 2026-12-02 | D1 lead log `sparkgumbo-leads` works on the preview build (test row saved via /api/lead, then deleted). Goes live when G approves the publish. |
+| Buyer shows in saved leads | LIVE, partly verified | 2026-12-02 | Published 11:50 UTC (G approved). Live Breaker run saved a `checkout_started` row (livemode 1, $26) and a `signup` row in D1 `sparkgumbo-leads`; test rows deleted. The `purchase` row needs a real payment. |
 | Meta logs a Purchase for it | NOT VERIFIED | | Dec 1 Meta showed 2 Purchases from Stripe TEST buys, so past data is unreliable |
 | Buyer receives the download (page) | NOT VERIFIED | | thank-you page + /library show downloads after payment |
 | Buyer receives the download (email) | FAIL | 2026-12-02 | `/api/health` says `"email":false` (no RESEND_API_KEY) |
@@ -26,7 +26,7 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 ## Open problems (bad news first)
 
 1. **No delivery email.** Buyers only get the download on the thank-you page. If they close the tab they have nothing in their inbox. Needs a Resend account + DNS records + `RESEND_API_KEY` (G).
-2. **No saved leads for buyers or checkout starts.** Stripe has the buyer, but nothing else stores who started checkout. Being fixed with a Cloudflare D1 lead log (this thread).
+2. ~~No saved leads~~ Fixed 2026-12-02: D1 lead log live (checkout starts, paid orders, upsells, freebie signups). Query with the Cloudflare D1 tool, database id 7983c764-e707-44f7-af06-e20f4702e029.
 3. **Stale DNS for some visitors.** Public DNS points sparkgumbo.com at Cloudflare (new shop), but G's own computer still gets the old Systeme site for www.sparkgumbo.com (checked 2026-12-02 10:20 UTC). Some visitors' internet providers may do the same for up to ~48h after the Dec 2 nameserver move, so they see the old Systeme funnel.
 4. **Meta Purchase is browser-only.** It fires on the page after payment. If the buyer closes the page early or blocks trackers, Meta never hears about the sale. A server-side Purchase (Meta Conversions API) needs a Meta access token from G.
 5. Ads: 5+ checkout starts with zero purchases hit the money-limit rule. Coordinator asked the ads thread to pause all ads (status: check with ads thread).
@@ -41,6 +41,7 @@ Cleanup owed: 2 abandoned live Stripe Checkout sessions (expire on their own aft
 
 ## Gate history
 
+- 2026-12-02 ~12:00 UTC: fixes live (lead log, ViewContent, Peek inside, wording, cache-busting for shop.js). Live Breaker re-run: checkout reaches live Stripe at the right amounts, leads saved, ViewContent verified after cache fix. Peek inside scroll verified only in code (test browser can't animate scrolling). Waiting: G does Resend sign-up (morning of Dec 2), then the phone purchase.
 - 2026-12-02: STATUS created. Breaker + Buyer runs started on https://sparkgumbo.pages.dev/truce (same deployment as www).
 
 ## Parking lot (one line each, no plans, open only at stage 4 or when G asks)
