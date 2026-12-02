@@ -32,6 +32,13 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 5. Ads: 5+ checkout starts with zero purchases hit the money-limit rule. Coordinator asked the ads thread to pause all ads (status: check with ads thread).
 6. Kit trial lapsed 2026-12-02 06:22 UTC (`on_trial:false`, no renewal date). Free-printable form 10215541 still needs checking.
 
+## Meta check, 2026-12-02 21:10 UTC (Events Manager)
+
+- Meta logged 17 Purchases Nov 4 to Dec 1 with zero real Stripe sales: old Systeme thank-you pages + Stripe test buys. Past Meta purchase/CPA data is not trustworthy.
+- Risk still open: the old Systeme TRUCE funnel still carries pixel 2236655963875745 and can fire fake Purchases (stale-DNS visitors, Systeme's own domain). Fix: G removes the pixel or unpublishes the Systeme funnel (G does it; no Chrome automation on Systeme).
+- Only diagnostic: "confirm domain sparkgumbo.pages.dev" (from our tests; ignore).
+- Event match quality 6.1/10 for Purchase/PageView ("update recommended"), Lead 8.3.
+
 ## Breaker + Buyer results, 2026-12-02 (live site, before fixes)
 
 Breaker FAILs: no order email (RESEND_API_KEY missing); /truce-upgrade and /truce-teen-offer told non-buyers "kit is on its way to your inbox"; /truce-thanks and /library told buyers "link is in your email"; no ViewContent event on /truce; checkout said "Card, Apple Pay and Google Pay" but Stripe shows more. PASS: no downloads without paying, no early Purchase event, phone layout, links, validation, bump total ($17 → $26), Stripe live with right name and amounts, cancel returns to checkout, policy pages, freebie form + Lead event.
