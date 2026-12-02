@@ -20,6 +20,6 @@ export async function onRequestGet({ env }) {
     lookalikes,
     order_secret: !env.ORDER_SECRET ? 'missing' : (env.ORDER_SECRET.length < 24 ? 'too-short' : 'ok'),
     stripe_connection: key ? await stripe(env, 'GET', 'checkout/sessions', { limit: 1 }).then(() => 'ok', (e) => 'error: ' + e.message) : 'no-key',
-    version: 4,
+    version: 5,
   });
 }
