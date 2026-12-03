@@ -3,7 +3,7 @@
 Read this before starting any task. Update it at the end of every work session.
 Copies: repo `STATUS.md` (branch claude/project-thread-4sxz0s) and project file `/mnt/project-files/STATUS.md`. The project file is the master.
 
-Last updated: 2026-12-02 23:35 UTC (Stage 1 thread "Pass stage 1 TRUCE funnel gate")
+Last updated: 2026-12-03 14:05 UTC (Stage 1 thread "Pass stage 1 TRUCE funnel gate")
 
 ## Current stage
 
@@ -11,7 +11,9 @@ Last updated: 2026-12-02 23:35 UTC (Stage 1 thread "Pass stage 1 TRUCE funnel ga
 
 Ads must stay paused until the stage 1 gate passes (rule 3).
 
-## Stage 1 gate
+## Stage 1 gate: PASSED 2026-12-03
+
+All five checks pass (see table). Next is stage 2 (first sales: ads for TRUCE only, small hook/price/offer tests, gate = 10 sales from strangers). Ads were already resumed on G's override Dec 2.
 
 A real test purchase made on a phone shows up in Stripe, in the saved leads, and in Meta as a Purchase, and the buyer receives the download.
 
@@ -19,7 +21,7 @@ A real test purchase made on a phone shows up in Stripe, in the saved leads, and
 |---|---|---|---|
 | Real phone purchase shows in Stripe | PASS (indirect) | 2026-12-02 | G bought the $17 kit on a phone ~21:00 UTC. Stripe's signed live webhook (paid only) wrote D1 row id 6 `purchase` truce $17 livemode 1, session cs_live_bgAz…. Not looked at in the Stripe dashboard itself. G kept the money (no refund). |
 | Buyer shows in saved leads | PASS | 2026-12-02 | D1 `sparkgumbo-leads` rows id 5 `checkout_started` 21:00:02 and id 6 `purchase` 21:00:35 UTC for G's phone order (lead log live since 11:50 UTC). |
-| Meta logs a Purchase for it | NOT VERIFIED | 2026-12-02 | 23:33 UTC re-check: pixel stats via Adspirer still end at the 05:00 CST bucket (10 hours behind), so the 15:00 CST order is not visible yet. Events Manager not reachable (G's Chrome offline). Re-check scheduled Dec 3 8 AM CST. |
+| Meta logs a Purchase for it | PASS | 2026-12-03 | Pixel stats (Adspirer, read 14:01 UTC Dec 3): the 15:00 CST Dec 2 bucket shows Purchase alongside InitiateCheckout, matching G's 21:00 UTC phone order. This feed reports every event as an even count (Purchase 2, InitiateCheckout 2), so it likely counts each event twice; D1 has exactly 1 paid order. The $17 value is not shown in this feed (not verified). |
 | Buyer receives the download (page) | PASS (by G) | 2026-12-02 | G reached the thank-you page on the phone order; email link works per G. |
 | Buyer receives the download (email) | PASS | 2026-12-02 | G confirmed the delivery email arrived in their inbox ~21:02 UTC after the phone purchase (Resend, from hello@sparkgumbo.com). |
 
@@ -48,6 +50,8 @@ Fixed on branch claude/project-thread-4sxz0s (preview only, not live): Peek insi
 Cleanup owed: 2 abandoned live Stripe Checkout sessions (expire on their own after 24h), Kit test signup hello+breaker@sparkgumbo.com.
 
 ## Gate history
+
+- 2026-12-03 14:01 UTC: Meta Purchase seen in the 15:00 CST Dec 2 bucket. Stage 1 gate PASSED. No Purchase events in any bucket from 16:00 CST Dec 2 to 01:00 CST Dec 3, so no fake Systeme Purchases since G removed the pixel (no sales in that window either, so this only shows no false ones fired).
 
 - 2026-12-02 21:21 UTC: G asked to turn ads back on before the Meta Purchase check was verified (owner override of rule 3). Ads thread resumes them at the old budget with the money limits.
 
