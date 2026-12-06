@@ -7,6 +7,7 @@ Pages come from src/blocks (the raw HTML blocks that ran on Systeme) and are wra
 HTML document with the shared head (GA4 + Meta pixel), plus the self-hosted checkout, one-click
 upsell and download pieces from src/shop.js and src/shop.css.
 """
+import datetime
 import hashlib, html, json, re, shutil, subprocess, sys
 from pathlib import Path
 
@@ -106,7 +107,7 @@ NO_TRACK = {'library'}
 ASSET_V = hashlib.sha1(b''.join((Path(__file__).parent / 'src' / f).read_bytes() for f in ('shop.js', 'shop.css'))).hexdigest()[:10]
 
 
-def head(title, desc='', noindex=False, path='', image=''):
+def head(title, desc='', noindex=False, path='', image='', extra=''):
     canon = SITE + ('/' + path if path else '/')
     track = path not in NO_TRACK
     return f'''<!doctype html>
@@ -115,7 +116,8 @@ def head(title, desc='', noindex=False, path='', image=''):
 <title>{html.escape(title)}</title>
 {f'<meta name="description" content="{html.escape(desc)}">' if desc else ''}
 {'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{canon}">'}
-<meta property="og:title" content="{html.escape(title)}"><meta property="og:site_name" content="SparkGumbo">
+<meta property="og:title" content="{html.escape(title)}"><meta property="og:site_name" content="SparkGumbo"><meta property="og:type" content="{'article' if path.startswith('blog/') else 'website'}">{'' if noindex else f'<meta property="og:url" content="{canon}">'}
+{extra}
 {f'<meta property="og:description" content="{html.escape(desc)}">' if desc else ''}{f'<meta property="og:image" content="{html.escape(image)}"><meta name="twitter:card" content="summary_large_image">' if image else ''}
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="stylesheet" href="/assets/shop.css?v={ASSET_V}">
@@ -131,9 +133,9 @@ def head(title, desc='', noindex=False, path='', image=''):
 TAIL = '\n</body></html>\n'
 
 
-def write(path, title, body, desc='', noindex=False, image=''):
+def write(path, title, body, desc='', noindex=False, image='', extra=''):
     body = localize(body)
-    doc = head(title, desc, noindex, path, image) + '<div class="sg-blk">' + body + '</div>' + TAIL
+    doc = head(title, desc, noindex, path, image, extra) + '<div class="sg-blk">' + body + '</div>' + TAIL
     f = OUT / (path + '.html' if path else 'index.html')
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(doc)
@@ -231,8 +233,8 @@ FRAME_END = about[about.index('</main>'):]
 FIX = block('header-fix.html')
 
 
-def framed(path, title, inner, desc='', noindex=False, image='', tail=''):
-    write(path, title, FRAME_TOP + inner + FRAME_END + FIX + tail, desc, noindex, image)
+def framed(path, title, inner, desc='', noindex=False, image='', tail='', extra=''):
+    write(path, title, FRAME_TOP + inner + FRAME_END + FIX + tail, desc, noindex, image, extra)
 
 
 def unsplash(pid, w):
@@ -319,15 +321,43 @@ def build():
     # --- blog
     posts = json.loads(block('blog-posts.json'))
     cards = []
+    posts.sort(key=lambda p: p.get('date', ''))
+    lastmod = {}
+    ORG = {'@type': 'Organization', 'name': 'SparkGumbo', 'url': SITE + '/', 'logo': {'@type': 'ImageObject', 'url': SITE + '/favicon-192.png'}}
+    PRE = '<link rel="preconnect" href="https://images.unsplash.com" crossorigin>'
+    nice = lambda d: datetime.date.fromisoformat(d).strftime('%B %-d, %Y') if d else ''
     for p in posts:
         hero, alt = p.get('hero', ''), p.get('heroAlt', '')
+        url, date = f"{SITE}/blog/{p['path']}", p.get('date', '')
+        lastmod[f"blog/{p['path']}"] = date
         fig = f'<figure class="sgpost-hero"><img src="{unsplash(hero, 1200)}" srcset="{unsplash(hero, 720)} 720w, {unsplash(hero, 1200)} 1200w" sizes="(max-width:760px) 100vw, 760px" alt="{html.escape(alt)}" width="1200" height="675" fetchpriority="high"><figcaption>Photo via Unsplash</figcaption></figure>' if hero else ''
-        framed(f"blog/{p['path']}", p['title'] + ' | SparkGumbo', f'<article class="sgpost"><p class="sgpost-cat">{html.escape(p.get("category", ""))}</p><h1>{html.escape(p["title"])}</h1>{fig}{p["html"]}{BLOG_OPTIN.format(slug=p["path"])}</article>', p.get('description', ''),
-               image=unsplash(hero, 1200) if hero else '', tail=optin)
-        thumb = f'<img src="{unsplash(hero, 640)}" alt="" loading="lazy" width="640" height="360">' if hero else ''
+        same = [q for q in reversed(posts) if q is not p and q.get('category') == p.get('category')]
+        other = [q for q in reversed(posts) if q is not p and q not in same]
+        rel = ''.join(f'<li><a href="/blog/{q["path"]}">{html.escape(q["title"])}</a></li>' for q in (same + other)[:3])
+        related = f'<nav class="sgpost-rel" aria-label="Related posts"><h2>Keep reading</h2><ul>{rel}</ul></nav>'
+        byline = f'<p class="sgpost-by">By G. Madison, SparkGumbo{f" · <time datetime=\"{date}\">{nice(date)}</time>" if date else ""}</p>'
+        crumbs = f'<p class="sgpost-crumb"><a href="/blog">Blog</a> › {html.escape(p.get("category", ""))}</p>'
+        ld = [{'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': p['title'][:110], 'description': p.get('seoDesc') or p.get('description', ''),
+               'image': [unsplash(hero, 1200)] if hero else [], 'datePublished': date, 'dateModified': p.get('updated', date),
+               'author': {'@type': 'Person', 'name': 'G. Madison', 'url': SITE + '/about'}, 'publisher': ORG,
+               'mainEntityOfPage': url, 'articleSection': p.get('category', ''), 'inLanguage': 'en-US'},
+              {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                  {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
+                  {'@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': SITE + '/blog'},
+                  {'@type': 'ListItem', 'position': 3, 'name': p['title'], 'item': url}]}]
+        extra = PRE + ''.join('<script type="application/ld+json">' + json.dumps(x).replace('</', '<\\/') + '</script>' for x in ld)
+        st = p.get('seoTitle') or p['title']
+        title = st + ' | SparkGumbo' if len(st) <= 47 else st
+        framed(f"blog/{p['path']}", title, f'<article class="sgpost">{crumbs}<h1>{html.escape(p["title"])}</h1>{byline}{fig}{p["html"]}{related}{BLOG_OPTIN.format(slug=p["path"])}</article>', p.get('seoDesc') or p.get('description', ''),
+               image=unsplash(hero, 1200) if hero else '', tail=optin, extra=extra)
+        thumb = f'<img src="{unsplash(hero, 640)}" alt="" loading="lazy" decoding="async" width="640" height="360">' if hero else ''
         cards.append(f'<a class="sgbl-card" href="/blog/{p["path"]}">{thumb}<span>{html.escape(p.get("category", ""))}</span><b>{html.escape(p["title"])}</b><small>{html.escape(p.get("description", ""))}</small></a>')
-    framed('blog', 'Blog | SparkGumbo', '<div class="sgbl"><h1>The SparkGumbo blog</h1><p class="lead">Simple systems for game money, allowance, chores, screen time and homeschool.</p><div class="sgbl-grid">' + ''.join(reversed(cards)) + '</div></div>',
-           'Simple family systems for game money, allowance, chores, screen time and homeschool.')
+    lastmod['blog'] = max(lastmod.values())
+    bld = {'@context': 'https://schema.org', '@type': 'Blog', 'name': 'The SparkGumbo blog', 'url': SITE + '/blog', 'publisher': ORG,
+           'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'][:110], 'url': f"{SITE}/blog/{p['path']}", 'datePublished': p.get('date', '')} for p in reversed(posts)]}
+    framed('blog', 'Parenting Blog: Game Money, Screen Time, Chores | SparkGumbo', '<div class="sgbl"><h1>The SparkGumbo blog</h1><p class="lead">Simple systems for game money, allowance, chores, screen time and homeschool.</p><div class="sgbl-grid">' + ''.join(reversed(cards)) + '</div></div>',
+           'Practical parenting posts on in-game spending, screen time, allowance, chores, routines and homeschool, with printable systems that make them stick.',
+           extra=PRE + '<script type="application/ld+json">' + json.dumps(bld) + '</script>')
 
     # --- library, app waitlist, 404
     framed('library', 'Your downloads | SparkGumbo', '<div class="legal"><h1>Your downloads</h1><p class="lead">Everything you bought from SparkGumbo, ready to download again.</p>' + ORDER_PANEL + '</div>', noindex=True)
@@ -336,7 +366,7 @@ def build():
 
     # sitemap
     urls = [p for p in pages if p not in ('404', 'library', 'review') and 'thanks' not in p and 'checkout' not in p and p not in ('truce-upgrade', 'truce-teen-offer', 'allowance-add-homeschool')]
-    (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}/{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+    (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}/{u}</loc>' + (f'<lastmod>{lastmod[u]}</lastmod>' if lastmod.get(u) else '') + '</url>\n' for u in urls) + '</urlset>\n')
 
     print(f'{len(pages)} pages, {report["media"]} images pulled from git')
     if report['missing_media']:
