@@ -107,6 +107,11 @@ NO_TRACK = {'library'}
 ASSET_V = hashlib.sha1(b''.join((Path(__file__).parent / 'src' / f).read_bytes() for f in ('shop.js', 'shop.css'))).hexdigest()[:10]
 
 
+GSC_FILE = ROOT / 'src' / 'google-site-verification.txt'  # Search Console HTML-tag token (content= value)
+GSC_TOKEN = GSC_FILE.read_text().strip() if GSC_FILE.exists() else ''
+GSC = f'<meta name="google-site-verification" content="{GSC_TOKEN}">' if GSC_TOKEN else ''
+
+
 def head(title, desc='', noindex=False, path='', image='', extra=''):
     canon = SITE + ('/' + path if path else '/')
     track = path not in NO_TRACK
@@ -121,7 +126,7 @@ def head(title, desc='', noindex=False, path='', image='', extra=''):
 {f'<meta property="og:description" content="{html.escape(desc)}">' if desc else ''}{f'<meta property="og:image" content="{html.escape(image)}"><meta name="twitter:card" content="summary_large_image">' if image else ''}
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="stylesheet" href="/assets/shop.css?v={ASSET_V}">
-{CLEAN_URL}
+{CLEAN_URL}{GSC}
 {'' if not track else f'''<script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA4}');</script>
 <script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{PIXEL}');fbq('track','PageView');</script>'''}
