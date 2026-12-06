@@ -334,7 +334,7 @@ def build():
         same = [q for q in reversed(posts) if q is not p and q.get('category') == p.get('category')]
         other = [q for q in reversed(posts) if q is not p and q not in same]
         rel = ''.join(f'<li><a href="/blog/{q["path"]}">{html.escape(q["title"])}</a></li>' for q in (same + other)[:3])
-        related = f'<nav class="sgpost-rel" aria-label="Related posts"><h2>Keep reading</h2><ul>{rel}</ul></nav>'
+        related = f'<aside class="sgpost-rel" aria-label="Related posts"><h2>Keep reading</h2><ul>{rel}</ul></aside>'
         byline = f'<p class="sgpost-by">By G. Madison, SparkGumbo{f" · <time datetime=\"{date}\">{nice(date)}</time>" if date else ""}</p>'
         crumbs = f'<p class="sgpost-crumb"><a href="/blog">Blog</a> › {html.escape(p.get("category", ""))}</p>'
         ld = [{'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': p['title'][:110], 'description': p.get('seoDesc') or p.get('description', ''),
