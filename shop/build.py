@@ -10,6 +10,8 @@ upsell and download pieces from src/shop.js and src/shop.css.
 import datetime
 import hashlib, html, json, re, shutil, subprocess, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'tools'))
+import fonts
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
@@ -138,9 +140,147 @@ def head(title, desc='', noindex=False, path='', image='', extra=''):
 TAIL = '\n</body></html>\n'
 
 
+# ---------------------------------------------------------------- page speed (sales pages, home, blog)
+# Checkout, upsell, thank-you and library pages are left exactly as they were (stage 1 rule: no checkout changes
+# without a new test purchase). Everything here changes how fast a page loads, not how it looks.
+def is_funnel(path, body):
+    return ('checkout' in path or path.endswith('thanks') or path in ('library', 'truce-upgrade', 'truce-teen-offer', 'allowance-add-homeschool')
+            or 'sgco-form' in body or 'data-upsell' in body)
+
+
+# Trackers start after the page has finished loading (or on the first tap/scroll), so they don't compete with the
+# first screen on a slow phone connection. fbq/gtag calls made before then are queued and sent once they load.
+LATE_TRACK = ("<script>(function(){var d=0;function go(){if(d)return;d=1;"
+              "var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id=" + GA4 + "';document.head.appendChild(g);"
+              "var f=document.createElement('script');f.async=1;f.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(f)}"
+              "addEventListener('load',function(){setTimeout(go,0)});['pointerdown','scroll','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})})})();</script>")
+DATA_IMG = re.compile(r'data:image/(png|jpeg|gif|webp|svg\+xml);base64,([A-Za-z0-9+/=]{1500,})')
+
+
+def _size(src):
+    from PIL import Image
+    return Image.open(OUT / src.lstrip('/')).size
+
+
+def smaller(src, width):
+    """A copy of a big local JPEG scaled down to `width` pixels (made once, next to the original)."""
+    from PIL import Image
+    f = OUT / src.lstrip('/')
+    if f.suffix.lower() not in ('.jpg', '.jpeg') or not f.exists():
+        return None
+    im = Image.open(f)
+    if im.size[0] <= width * 1.15:
+        return None
+    out = f.with_name(f'{f.stem}-w{width}.jpg')
+    if not out.exists():
+        im.convert('RGB').resize((width, round(im.size[1] * width / im.size[0])), Image.LANCZOS).save(out, quality=82, optimize=True, progressive=True)
+    return src.rsplit('/', 1)[0] + '/' + out.name
+
+
+def speed(doc, body, path):
+    # 1. Fonts: self-hosted copies instead of a render-blocking Google Fonts stylesheet halfway down the page.
+    faces, pre = [], []
+    for url in dict.fromkeys(fonts.LINK_RE.findall(doc)):
+        css, latin = fonts.face_css(url)
+        faces.append(css)
+        pre += [f for f in latin if f not in pre]
+    doc = fonts.LINK_RE.sub('', doc)
+    hints = ''.join(f'<link rel="preload" href="{f}" as="font" type="font/woff2" crossorigin>' for f in pre[:3])
+    if faces:
+        hints += '<style>' + ''.join(faces) + '</style>'
+    # 2. The first big picture on the page (what Google times as "Largest Contentful Paint") gets top priority.
+    hero = re.search(r'<video[^>]*\bautoplay[^>]*\bposter="(/m/[^"]+)"', doc) or re.search(r'<img(?![^>]*loading="lazy")[^>]*\bsrc="(/m/[^"]+\.(?:jpe?g|png|webp))"', doc)
+    if hero:
+        src, tag = hero.group(1), hero.group(0)
+        small = smaller(src, 800)
+        if tag.startswith('<img'):
+            new = tag.replace('<img', '<img fetchpriority="high"', 1) if 'fetchpriority' not in tag else tag
+            if small:
+                w = _size(src)[0]
+                new = new.replace(f'src="{src}"', f'src="{src}" srcset="{small} 800w, {src} {w}w" sizes="(max-width:700px) 100vw, 540px"', 1)
+                hints = f'<link rel="preload" as="image" imagesrcset="{small} 800w, {src} {w}w" imagesizes="(max-width:700px) 100vw, 540px" fetchpriority="high">' + hints
+            else:
+                hints = f'<link rel="preload" href="{src}" as="image" fetchpriority="high">' + hints
+            doc = doc.replace(tag, new, 1)
+        else:  # video poster: phones and laptops show it at 400-550px wide
+            if small:
+                doc = doc.replace(tag, tag.replace(f'poster="{src}"', f'poster="{small}"'), 1)
+                src = small
+            hints = f'<link rel="preload" href="{src}" as="image" fetchpriority="high">' + hints
+    # 3. An autoplaying hero video waits until the page has loaded (its poster frame shows until then, as before).
+    def vid(m):
+        v = m.group(0)
+        if 'autoplay' not in v:  # click-to-play videos further down: their cover picture loads after the page
+            return v.replace(' poster="', ' data-late-poster="', 1)
+        v = v.replace('preload="auto"', 'preload="none"').replace('<source src=', '<source data-late-src=')
+        return v
+    doc2 = re.sub(r'<video\b.*?</video>', vid, doc, flags=re.S)
+    if doc2 != doc:
+        doc = doc2.replace(TAIL, "<script>addEventListener('load',function(){document.querySelectorAll('video[data-late-poster]').forEach(function(v){v.poster=v.dataset.latePoster});document.querySelectorAll('source[data-late-src]').forEach(function(s){s.src=s.dataset.lateSrc;var v=s.parentNode;v.load();var p=v.play();p&&p.catch(function(){})})})</script>" + TAIL)
+    # 4. Big inline pictures repeated in the HTML become small cached files.
+    def img(m):
+        data = __import__('base64').b64decode(m.group(2))
+        ext = {'jpeg': 'jpg', 'svg+xml': 'svg'}.get(m.group(1), m.group(1))
+        name = hashlib.sha1(data).hexdigest()[:12] + '.' + ext
+        f = OUT / 'm' / 'inline' / name
+        if not f.exists():
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(data)
+        return '/m/inline/' + name
+    doc = DATA_IMG.sub(img, doc)
+    # 5a. Local pictures with no size given get their shape (aspect-ratio), so text below doesn't jump when they arrive.
+    def shape(m):
+        tag = m.group(0)
+        if re.search(r'\swidth="', tag) or re.search(r'style="[^"]*(?<![-\w])(height|aspect-ratio)\s*:', tag):
+            return tag
+        f = OUT / m.group(1).lstrip('/')
+        if not f.exists() or f.suffix.lower() not in ('.png', '.jpg', '.jpeg', '.webp', '.gif'):
+            return tag
+        from PIL import Image
+        w, h = Image.open(f).size
+        ar = f'aspect-ratio: {w} / {h};'
+        if 'style="' in tag:
+            return tag.replace('style="', f'style="{ar} ', 1)
+        return tag.replace('<img', f'<img style="{ar}"', 1)
+    doc = re.sub(r'<img\b[^>]*\bsrc="(/m/[^"]+)"[^>]*>', shape, doc)
+    # 5. Trackers after load.
+    if f'gtag/js?id={GA4}"></script>' in doc:
+        doc = doc.replace(f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>\n', '')
+        doc = doc.replace("t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)", "")
+        hints += LATE_TRACK
+    return doc.replace('</head>', hints + '\n</head>', 1)
+
+
+# The "See it in 15 seconds" video and the parent quotes on /truce used to be added by script after the page showed,
+# which pushed the rest of the page down on phones (a layout jump Google counts against the page). They are now in
+# the HTML from the start, in the same place; the scripts only add them if they're missing.
+def _h(name):
+    return re.search(r"var H='((?:[^'\\]|\\.)*)';", block(name)).group(1)
+
+
+def truce_prerendered():
+    b = block('truce.html')
+    i = b.index('</section>', b.index('data-screen-label="Hero"')) + len('</section>')
+    extra = f'<section id="sg-vid" class="sg-vid">{_h("truce-video.html")}</section><section id="sg-tm" class="sg-tm">{_h("truce-testimonials.html")}</section>'
+    return b[:i] + extra + b[i:]
+
+
+def truce_video_script():
+    v = block('truce-video.html')
+    old = ("if(document.getElementById('sg-vid'))return true;var s=document.querySelector('.tr-root section');if(!s)return false;"
+           "var sec=document.createElement('section');sec.id='sg-vid';sec.className='sg-vid';sec.innerHTML=H;s.parentNode.insertBefore(sec,s.nextSibling);")
+    new = ("var sec=document.getElementById('sg-vid');if(!sec){var s=document.querySelector('.tr-root section');if(!s)return false;"
+           "sec=document.createElement('section');sec.id='sg-vid';sec.className='sg-vid';sec.innerHTML=H;s.parentNode.insertBefore(sec,s.nextSibling);}")
+    assert old in v
+    v = v.replace(old, new).replace('return true;}var n=0,t=setInterval(', 'return true;}if(go())return;var n=0,t=setInterval(')
+    return v
+
+
 def write(path, title, body, desc='', noindex=False, image='', extra=''):
     body = localize(body)
     doc = head(title, desc, noindex, path, image, extra) + '<div class="sg-blk">' + body + '</div>' + TAIL
+    if not is_funnel(path, body):
+        doc = speed(doc, body, path)
     f = OUT / (path + '.html' if path else 'index.html')
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(doc)
@@ -302,7 +442,7 @@ def build():
         write(p, f'{t} | SparkGumbo', block(p + '.html') + FIX)
 
     # --- TRUCE funnel
-    write('truce', 'The Gaming Money Truce | SparkGumbo', block('truce.html') + block('truce-animations.html') + block('truce-video.html') + block('truce-testimonials.html') + optin,
+    write('truce', 'The Gaming Money Truce | SparkGumbo', truce_prerendered() + block('truce-animations.html') + truce_video_script() + block('truce-testimonials.html') + optin,
           'End the daily game money ask. A printable family kit for in-game currency.')
     write('truce-checkout', 'Checkout: The Gaming Money Truce', hdr + block('truce-checkout-banner.html') + checkout_widget('truce-checkout'), noindex=True)
     write('truce-upgrade', 'One more thing before your download', hdr + block('truce-upgrade.html') + upsell_widget('truce-upgrade'), noindex=True)
@@ -385,6 +525,9 @@ def build():
     urls = [p for p in pages if p not in ('404', 'library', 'review') and 'thanks' not in p and 'checkout' not in p and p not in ('truce-upgrade', 'truce-teen-offer', 'allowance-add-homeschool')]
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}/{u}</loc>' + (f'<lastmod>{lastmod[u]}</lastmod>' if lastmod.get(u) else '') + '</url>\n' for u in urls) + '</urlset>\n')
 
+    (OUT / 'fonts').mkdir(exist_ok=True)
+    for f in (ROOT / 'src' / 'fonts').glob('*.woff2'):
+        shutil.copyfile(f, OUT / 'fonts' / f.name)
     print(f'{len(pages)} pages, {report["media"]} images pulled from git')
     if report['missing_media']:
         print('still on jsDelivr/GitHub (not found in git):', *sorted(report['missing_media']), sep='\n  ')
