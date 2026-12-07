@@ -260,6 +260,18 @@ BLOG_OPTIN = ('<aside class="sgpost-optin optin" data-src="blog-{slug}"><h2>Get 
               '<p class="fine">We\'ll email you new printables now and then.</p></div></aside>')
 
 
+def mid_optin(body, slug):
+    # Second sign-up box partway through the post (before the 3rd section heading), so readers see the offer without scrolling to the end
+    idx, pos = 0, -1
+    for _ in range(3):
+        pos = body.find('<h2', idx)
+        if pos < 0:
+            return body
+        idx = pos + 3
+    box = BLOG_OPTIN.format(slug=slug + '-mid').replace('sgpost-optin optin', 'sgpost-optin sgpost-optin-mid optin', 1).replace('<h2>Get a free printable</h2>', '<p class="t">Get a free printable</p>', 1)
+    return body[:pos] + box + body[pos:]
+
+
 # ================================================================ build
 def build():
     if OUT.exists():
@@ -353,7 +365,7 @@ def build():
         extra = PRE + ''.join('<script type="application/ld+json">' + json.dumps(x).replace('</', '<\\/') + '</script>' for x in ld)
         st = p.get('seoTitle') or p['title']
         title = st + ' | SparkGumbo' if len(st) <= 47 else st
-        framed(f"blog/{p['path']}", title, f'<article class="sgpost">{crumbs}<h1>{html.escape(p["title"])}</h1>{byline}{fig}{p["html"]}{related}{BLOG_OPTIN.format(slug=p["path"])}</article>', p.get('seoDesc') or p.get('description', ''),
+        framed(f"blog/{p['path']}", title, f'<article class="sgpost">{crumbs}<h1>{html.escape(p["title"])}</h1>{byline}{fig}{mid_optin(p["html"], p["path"])}{related}{BLOG_OPTIN.format(slug=p["path"])}</article>', p.get('seoDesc') or p.get('description', ''),
                image=unsplash(hero, 1200) if hero else '', tail=optin, extra=extra)
         thumb = f'<img src="{unsplash(hero, 640)}" alt="" loading="lazy" decoding="async" width="640" height="360">' if hero else ''
         cards.append(f'<a class="sgbl-card" href="/blog/{p["path"]}">{thumb}<span>{html.escape(p.get("category", ""))}</span><b>{html.escape(p["title"])}</b><small>{html.escape(p.get("description", ""))}</small></a>')
