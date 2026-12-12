@@ -73,3 +73,7 @@ body{background:#fff;-webkit-text-size-adjust:100%}
 .sg-root .sgpost-rel a{color:#3454D1;margin:0;font-size:17px}
 .sg-root .sgpost-rel h2,.sg-root .sgpost-optin h2{margin-top:0}
 .sgco-code small[data-code-msg]{color:var(--soft)}
+.sg-promo{background:#2E1A3D;color:#FFF8F1;font:400 15px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif;padding:10px 16px;text-align:center;margin:-10px -10px 10px}
+.sg-promo b{color:#FFD166}
+.sg-promo a{color:#FFD166;font-weight:700;white-space:nowrap}
+.sgp s{opacity:.6;font-weight:400;margin-right:2px}
