@@ -352,7 +352,8 @@
    "product": "truce",
    "percent": 20,
    "ends": "2026-12-27T05:59:59Z",
-   "label": "HOLIDAY20 (20% off the kit)"
+   "label": "HOLIDAY20 (20% off the kit)",
+   "auto": true
   }
  }
 }

@@ -15,6 +15,16 @@
   if (qs.get('code') && /^[A-Za-z0-9]{3,40}$/.test(qs.get('code')) && !/-checkout$/.test(location.pathname)) {
     document.querySelectorAll('a[href$="-checkout"]').forEach(function (a) { a.href = a.getAttribute('href') + '?code=' + encodeURIComponent(qs.get('code')); });
   }
+  // Live sale (an "auto" promo in catalog.json): show the strip and the sale price on the sales page. The code is applied at checkout.
+  document.querySelectorAll('.sg-promo').forEach(function (bar) {
+    if (Date.now() > Date.parse(bar.dataset.ends)) return;
+    bar.hidden = false;
+    var pct = +bar.dataset.pct;
+    document.querySelectorAll('.sgp').forEach(function (el) {
+      var c = Math.round(parseFloat(el.textContent.replace('$', '')) * 100);
+      if (c) el.innerHTML = (/flex/.test(getComputedStyle(el.parentNode).display) ? '&nbsp;' : '') + '<s>' + money(c) + '</s> ' + money(Math.round(c * (100 - pct) / 100));
+    });
+  });
   function post(url, data) {
     return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
@@ -34,7 +44,7 @@
       if (codeMsg) { var c = codeIn.value.trim(); codeMsg.textContent = !c ? '' : promo() ? c.toUpperCase() + ' applied: ' + promo().p + '% off the kit.' : 'That code is not valid or has expired.'; }
     }
     if (bump) bump.addEventListener('change', refresh);
-    if (codeIn) { codeIn.addEventListener('input', refresh); if (qs.get('code')) { codeIn.value = qs.get('code'); if (promo()) refresh(); else codeIn.value = ''; } }
+    if (codeIn) { codeIn.addEventListener('input', refresh); var pre = qs.get('code') || codeIn.dataset.auto; if (pre) { codeIn.value = pre; if (promo()) refresh(); else codeIn.value = ''; } }
     if (qs.get('canceled')) { err.textContent = 'No charge was made. You can finish your order whenever you are ready.'; err.hidden = false; err.classList.add('soft'); }
     f.addEventListener('submit', function (e) {
       e.preventDefault();

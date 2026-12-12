@@ -149,6 +149,17 @@ def head(title, desc='', noindex=False, path='', image='', extra=''):
 TAIL = '\n</body></html>\n'
 
 
+def promo_bar(link):
+    # Site-wide sale strip for an "auto" promo (applied at checkout without typing a code). shop.js shows it only while the promo is live.
+    for k, v in CAT.get('promos', {}).items():
+        if v.get('auto') and v['product'] == 'truce':
+            price = money(round(P['truce']['price'] * (100 - v['percent']) / 100))
+            go = ' <a href="/truce">See the kit</a>' if link else ''
+            return (f'<div class="sg-promo" data-ends="{v["ends"]}" data-pct="{v["percent"]}" hidden><b>Holiday price through Dec 26:</b> '
+                    f'The Gaming Money Truce is {price} instead of {money(P["truce"]["price"])}. Set it up before the gift cards show up. No code needed.{go}</div>')
+    return ''
+
+
 def write(path, title, body, desc='', noindex=False, image='', extra=''):
     body = localize(body)
     doc = head(title, desc, noindex, path, image, extra) + '<div class="sg-blk">' + body + '</div>' + TAIL
@@ -175,9 +186,10 @@ def checkout_widget(page):
         bp = P[c['bump']]
         bump = f'''<label class="sgco-bump"><input type="checkbox" name="bump" data-price="{bp['price']}"><span><b>Yes, add the {html.escape(bp['name'])} for {money(bp['price'])}</b><small>{html.escape(BUMP_TEXT.get(c['bump'], ''))}</small></span></label>'''
     promos = {k: {'p': v['percent'], 'e': v['ends']} for k, v in CAT.get('promos', {}).items() if v['product'] == c['product']}
+    auto = next((k for k, v in CAT.get('promos', {}).items() if v['product'] == c['product'] and v.get('auto')), '')
     code = ''
     if promos:
-        code = f'''<label class="sgco-f sgco-code"><span>Have a code?</span><input name="code" autocomplete="off" maxlength="40" placeholder="Optional" data-promos='{html.escape(json.dumps(promos))}'><small data-code-msg></small></label>'''
+        code = f'''<label class="sgco-f sgco-code"><span>Have a code?</span><input name="code" autocomplete="off" maxlength="40" placeholder="Optional" data-promos='{html.escape(json.dumps(promos))}' data-auto="{auto}"><small data-code-msg></small></label>'''
     return f'''
 <section class="sgco sgco--{theme}" id="sg-checkout"><div class="sgco-card">
 <h2>Checkout</h2>
@@ -302,13 +314,16 @@ def build():
         shutil.copyfile(REPO / 'brand' / f, OUT / f)
     for f in ('_redirects', '_headers', 'robots.txt'):
         shutil.copyfile(ROOT / 'src' / f, OUT / f)
+    # IndexNow key file (Bing etc.), see functions/api/indexnow.js
+    key = (ROOT / 'src' / 'indexnow-key.txt').read_text().strip()
+    (OUT / (key + '.txt')).write_text(key)
     (ROOT / 'functions' / '_lib' / 'catalog.json').write_text(json.dumps(CAT, indent=1))
 
     hdr = block('funnel-header.html').replace('https://cdn.jsdelivr.net/gh/nous-origin/sparkgumbo-media@85f4365/brand/logo-header.svg', '/logo-header.svg')
     optin = block('optin-footer.html')
 
     # --- site pages
-    write('', 'SparkGumbo | Printable systems for calmer family days', block('home.html') + FIX + optin,
+    write('', 'SparkGumbo | Printable systems for calmer family days', promo_bar(True) + block('home.html') + FIX + optin,
           'Printable family systems for game money, allowance, chores, routines and homeschool. Instant download from a homeschooling parent in New Orleans.')
     write('about', 'About SparkGumbo', block('about.html') + FIX, 'Printable systems from a homeschooling parent in the New Orleans area.')
     write('free-printable', 'Free Earn Menu printable | SparkGumbo', block('free-printable.html') + FIX + optin, 'Get the free Earn Menu printable.')
@@ -318,7 +333,7 @@ def build():
         write(p, f'{t} | SparkGumbo', block(p + '.html') + FIX)
 
     # --- TRUCE funnel
-    write('truce', 'The Gaming Money Truce | SparkGumbo', block('truce.html') + block('truce-animations.html') + block('truce-video.html') + block('truce-testimonials.html') + optin,
+    write('truce', 'The Gaming Money Truce | SparkGumbo', promo_bar(False) + block('truce.html') + block('truce-animations.html') + block('truce-video.html') + block('truce-testimonials.html') + optin,
           'End the daily game money ask. A printable family kit for in-game currency.')
     write('truce-checkout', 'Checkout: The Gaming Money Truce', hdr + block('truce-checkout-banner.html') + checkout_widget('truce-checkout'), noindex=True)
     write('truce-upgrade', 'One more thing before your download', hdr + block('truce-upgrade.html') + upsell_widget('truce-upgrade'), noindex=True)
