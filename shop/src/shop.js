@@ -11,6 +11,10 @@
     var vc = { content_name: document.title.split('|')[0].trim(), content_type: 'product' };
     track('ViewContent', { fb: vc, ga: 'view_item', gap: { item_name: vc.content_name } });
   }
+  // Carry a promo code from a blog link (?code=) through the sales page to its checkout.
+  if (qs.get('code') && /^[A-Za-z0-9]{3,40}$/.test(qs.get('code')) && !/-checkout$/.test(location.pathname)) {
+    document.querySelectorAll('a[href$="-checkout"]').forEach(function (a) { a.href = a.getAttribute('href') + '?code=' + encodeURIComponent(qs.get('code')); });
+  }
   function post(url, data) {
     return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
@@ -30,7 +34,7 @@
       if (codeMsg) { var c = codeIn.value.trim(); codeMsg.textContent = !c ? '' : promo() ? c.toUpperCase() + ' applied: ' + promo().p + '% off the kit.' : 'That code is not valid or has expired.'; }
     }
     if (bump) bump.addEventListener('change', refresh);
-    if (codeIn) { codeIn.addEventListener('input', refresh); if (qs.get('code')) { codeIn.value = qs.get('code'); refresh(); } }
+    if (codeIn) { codeIn.addEventListener('input', refresh); if (qs.get('code')) { codeIn.value = qs.get('code'); if (promo()) refresh(); else codeIn.value = ''; } }
     if (qs.get('canceled')) { err.textContent = 'No charge was made. You can finish your order whenever you are ready.'; err.hidden = false; err.classList.add('soft'); }
     f.addEventListener('submit', function (e) {
       e.preventDefault();
