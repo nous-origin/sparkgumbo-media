@@ -346,5 +346,13 @@
    "yes": "/allowance-thanks",
    "no": "/allowance-thanks"
   }
+ },
+ "promos": {
+  "HOLIDAY20": {
+   "product": "truce",
+   "percent": 20,
+   "ends": "2026-12-27T05:59:59Z",
+   "label": "HOLIDAY20 (20% off the kit)"
+  }
  }
 }

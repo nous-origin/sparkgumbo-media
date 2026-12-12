@@ -174,6 +174,10 @@ def checkout_widget(page):
     if c.get('bump'):
         bp = P[c['bump']]
         bump = f'''<label class="sgco-bump"><input type="checkbox" name="bump" data-price="{bp['price']}"><span><b>Yes, add the {html.escape(bp['name'])} for {money(bp['price'])}</b><small>{html.escape(BUMP_TEXT.get(c['bump'], ''))}</small></span></label>'''
+    promos = {k: {'p': v['percent'], 'e': v['ends']} for k, v in CAT.get('promos', {}).items() if v['product'] == c['product']}
+    code = ''
+    if promos:
+        code = f'''<label class="sgco-f sgco-code"><span>Have a code?</span><input name="code" autocomplete="off" maxlength="40" placeholder="Optional" data-promos='{html.escape(json.dumps(promos))}'><small data-code-msg></small></label>'''
     return f'''
 <section class="sgco sgco--{theme}" id="sg-checkout"><div class="sgco-card">
 <h2>Checkout</h2>
@@ -182,6 +186,7 @@ def checkout_widget(page):
 <label class="sgco-f"><span>First name</span><input name="first_name" autocomplete="given-name" required maxlength="80"></label>
 <label class="sgco-f"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200"><small>Your download link goes here, too.</small></label>
 {bump}
+{code}
 <div class="sgco-total"><span>Total</span><b data-total>{money(prod['price'])}</b></div>
 <button type="submit" class="sgco-btn">Continue to secure payment</button>
 <p class="sgco-err" role="alert" hidden></p>

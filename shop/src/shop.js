@@ -21,8 +21,16 @@
   document.querySelectorAll('.sgco-form').forEach(function (f) {
     var base = +f.dataset.base, bump = f.querySelector('input[name=bump]'), total = f.querySelector('[data-total]');
     var err = f.querySelector('.sgco-err'), btn = f.querySelector('.sgco-btn'), card = f.closest('.sgco-card');
-    function sum() { return base + (bump && bump.checked ? +bump.dataset.price : 0); }
-    if (bump) bump.addEventListener('change', function () { total.textContent = money(sum()); });
+    var codeIn = f.querySelector('input[name=code]'), codeMsg = f.querySelector('[data-code-msg]'), promos = {};
+    try { promos = codeIn ? JSON.parse(codeIn.dataset.promos) : {}; } catch (e) {}
+    function promo() { var c = codeIn && codeIn.value.trim().toUpperCase(), p = c && promos[c]; return p && Date.now() <= Date.parse(p.e) ? p : null; }
+    function sum() { var p = promo(), b = p ? Math.round(base * (100 - p.p) / 100) : base; return b + (bump && bump.checked ? +bump.dataset.price : 0); }
+    function refresh() {
+      total.textContent = money(sum());
+      if (codeMsg) { var c = codeIn.value.trim(); codeMsg.textContent = !c ? '' : promo() ? c.toUpperCase() + ' applied: ' + promo().p + '% off the kit.' : 'That code is not valid or has expired.'; }
+    }
+    if (bump) bump.addEventListener('change', refresh);
+    if (codeIn) { codeIn.addEventListener('input', refresh); if (qs.get('code')) { codeIn.value = qs.get('code'); refresh(); } }
     if (qs.get('canceled')) { err.textContent = 'No charge was made. You can finish your order whenever you are ready.'; err.hidden = false; err.classList.add('soft'); }
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -32,7 +40,7 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Please check your email address.'; err.hidden = false; f.email.focus(); return; }
       btn.disabled = true; var label = btn.textContent; btn.textContent = 'Opening secure checkout…';
       track('InitiateCheckout', { fb: { value: sum() / 100, currency: 'USD' }, ga: 'begin_checkout', gap: { value: sum() / 100, currency: 'USD' } });
-      post('/api/checkout', { page: f.dataset.page, first_name: first, email: email, bump: !!(bump && bump.checked) })
+      post('/api/checkout', { page: f.dataset.page, first_name: first, email: email, bump: !!(bump && bump.checked), code: codeIn ? codeIn.value.trim() : '' })
         .then(function (j) {
           if (j.ok && j.url) { location.href = j.url; return; }
           if (j._status >= 500 || j.maintenance) throw new Error('down');

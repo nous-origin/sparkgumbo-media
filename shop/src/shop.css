@@ -72,3 +72,4 @@ body{background:#fff;-webkit-text-size-adjust:100%}
 .sgpost-rel{margin:36px 0 0;padding:22px 26px;border:2px solid #DDE2F2;border-radius:18px;max-width:720px}.sgpost-rel h2{font:800 22px/1.3 Nunito,system-ui,sans-serif;margin:0 0 10px}.sgpost-rel ul{margin:0;padding-left:20px}.sgpost-rel li{margin:0 0 8px;font-weight:700}
 .sg-root .sgpost-rel a{color:#3454D1;margin:0;font-size:17px}
 .sg-root .sgpost-rel h2,.sg-root .sgpost-optin h2{margin-top:0}
+.sgco-code small[data-code-msg]{color:var(--soft)}
