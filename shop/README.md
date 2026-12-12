@@ -67,3 +67,18 @@ Buy on `/truce-checkout`, the mock "pays", and the flow continues through the ad
 - The Stripe webhook rejects any request without a valid Stripe signature from the last 10 minutes.
 - Secrets (Stripe key, webhook secret, ORDER_SECRET, Resend and Kit keys) live only in Cloudflare's encrypted environment variables.
 - Links don't expire, so a buyer could share theirs, same as with Systeme's file links. Each download is checked against Stripe, and a refund revokes it.
+
+## Visitor tracking (added Dec 12, 2026)
+
+Free tools only. Nothing here touches `shop.js` or the checkout/payment functions.
+
+- **Own funnel log** (`src/track.js` -> `functions/api/ev.js` -> D1 `sparkgumbo-events`, binding `EVENTS`).
+  Events: `page_view`, `scroll` (25/50/75/100), `cta_click` (which buy button, e.g. `btn2of4@4%`),
+  `checkout_view` (`back-from-stripe` when Stripe was cancelled), `checkout_start` (`with-bump`/`no-bump`/`invalid-form`),
+  `purchase_return` (first page after Stripe success), `signup_submit` (free-printable form).
+  Random visitor id in localStorage; no IP, email or name. Bots and headless browsers are dropped. Ready-made queries: `tools/funnel.sql`.
+  Paid orders stay in `sparkgumbo-leads` (server-side, from the Stripe webhook).
+- **Microsoft Clarity** (heatmaps + recordings): put the project id in `src/clarity-id.txt`, rebuild. Same event names are sent to Clarity,
+  plus tags `source`, `landing`, `device` for filtering recordings.
+- **GA4** `G-WXKJKC309G` (already on every page): also gets `select_item` for buy-button taps.
+- **Cloudflare Web Analytics**: turn on in the Cloudflare dashboard (Pages project > Metrics > Web Analytics). No code needed.
