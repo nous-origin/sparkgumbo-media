@@ -104,12 +104,21 @@ NO_TRACK = {'library'}
 
 
 # Changes whenever shop.js or shop.css changes, so browsers never keep an old copy after a deploy.
-ASSET_V = hashlib.sha1(b''.join((Path(__file__).parent / 'src' / f).read_bytes() for f in ('shop.js', 'shop.css'))).hexdigest()[:10]
+ASSET_V = hashlib.sha1(b''.join((Path(__file__).parent / 'src' / f).read_bytes() for f in ('shop.js', 'shop.css', 'track.js'))).hexdigest()[:10]
 
 
 GSC_FILE = ROOT / 'src' / 'google-site-verification.txt'  # Search Console HTML-tag token (content= value)
 GSC_TOKEN = GSC_FILE.read_text().strip() if GSC_FILE.exists() else ''
 GSC = f'<meta name="google-site-verification" content="{GSC_TOKEN}">' if GSC_TOKEN else ''
+
+# Microsoft Clarity (free heatmaps + session recordings). Put the project id from clarity.microsoft.com
+# (Settings > Overview > Project ID) in src/clarity-id.txt. No file = no Clarity.
+CLARITY_FILE = ROOT / 'src' / 'clarity-id.txt'
+CLARITY_ID = CLARITY_FILE.read_text().strip() if CLARITY_FILE.exists() else ''
+assert not CLARITY_ID or CLARITY_ID.isalnum(), 'clarity-id.txt must hold only the project id'
+CLARITY = (f'<script>(function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};'
+           f't=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];'
+           f'y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","{CLARITY_ID}");</script>') if CLARITY_ID else ''
 
 
 def head(title, desc='', noindex=False, path='', image='', extra=''):
@@ -129,7 +138,9 @@ def head(title, desc='', noindex=False, path='', image='', extra=''):
 {CLEAN_URL}{GSC}
 {'' if not track else f'''<script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA4}');</script>
-<script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{PIXEL}');fbq('track','PageView');</script>'''}
+<script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{PIXEL}');fbq('track','PageView');</script>
+{CLARITY}
+<script src="/assets/track.js?v={ASSET_V}" defer></script>'''}
 <script src="/assets/shop.js?v={ASSET_V}" defer></script>
 </head><body>
 '''
@@ -280,7 +291,7 @@ def build():
                 shutil.rmtree(p) if p.is_dir() else p.unlink()
     OUT.mkdir(exist_ok=True)
     (OUT / 'assets').mkdir(exist_ok=True)
-    for f in ('shop.js', 'shop.css'):
+    for f in ('shop.js', 'shop.css', 'track.js'):
         shutil.copyfile(ROOT / 'src' / f, OUT / 'assets' / f)
     for f in ('favicon.ico', 'favicon-192.png', 'favicon-32.png', 'logo-header.svg'):
         shutil.copyfile(REPO / 'brand' / f, OUT / f)

@@ -11,3 +11,10 @@ bucket_name = "sparkgumbo-files"
 binding = "LEADS"
 database_name = "sparkgumbo-leads"
 database_id = "7983c764-e707-44f7-af06-e20f4702e029"
+
+# Visitor funnel events (page views, CTA clicks, checkout steps). Kept apart from LEADS so event traffic
+# can never crowd out lead saving.
+[[d1_databases]]
+binding = "EVENTS"
+database_name = "sparkgumbo-events"
+database_id = "3cee68a8-32f3-4152-9256-115a42fc7c21"
