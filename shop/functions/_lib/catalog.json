@@ -238,6 +238,16 @@
      "Life-Skills-Pack.pdf"
     ]
    ]
+  },
+  "plants": {
+   "name": "Plants, Cells and Energy",
+   "price": 500,
+   "files": [
+    [
+     "Plants, Cells and Energy",
+     "Plants-Cells-and-Energy.pdf"
+    ]
+   ]
   }
  },
  "checkouts": {
@@ -319,6 +329,12 @@
   "life-skills": {
    "product": "lifeskills",
    "next": "/life-skills-thanks"
+  },
+  "plants-cells-energy": {
+   "product": "plants",
+   "next": "/plants-cells-energy-thanks",
+   "title": "Photosynthesis Worksheets for Two Ages | SparkGumbo",
+   "desc": "Printable homeschool science set: photosynthesis and cellular respiration for ages 9 to 12, coloring and tracing for ages 4 to 6. Answer key included. $5."
   }
  },
  "upsells": {

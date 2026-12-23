@@ -30,7 +30,7 @@ No page depends on a single vendor's page builder. A locked account at one vendo
 - TRUCE: `/truce` → `/truce-checkout` ($17 + $9 Reward Pack bump) → `/truce-upgrade` ($37 Screen Time Plan, one click) → no: `/truce-teen-offer` ($19 Teen Money Module, one click) → `/truce-thanks`
 - Allowance: `/allowance` → `/allowance-checkout` ($17) → `/allowance-add-homeschool` ($14) → `/allowance-thanks`
 - Homeschool: `/homeschool` → `/homeschool-checkout` ($19) → `/homeschool-thanks`
-- Single-page products (sales page and checkout together): `/chore-system`, `/routine-cards`, `/homeschool-planner`, `/calm-down-cards`, `/homeschool-family-bundle`, `/home-base`, `/home-base-level-up`, `/money-club`, `/savings-and-giving`, `/study-hall`, `/life-skills`, `/screen-time-plan`, `/reward-pack`, `/level-up-pack`, plus `/truce-complete` → `/truce-complete-checkout`.
+- Single-page products (sales page and checkout together): `/chore-system`, `/routine-cards`, `/homeschool-planner`, `/calm-down-cards`, `/homeschool-family-bundle`, `/home-base`, `/home-base-level-up`, `/money-club`, `/savings-and-giving`, `/study-hall`, `/life-skills`, `/plants-cells-energy`, `/screen-time-plan`, `/reward-pack`, `/level-up-pack`, plus `/truce-complete` → `/truce-complete-checkout`.
 - Retired Dec 1: `/kid-money-bundle` → `/money-club`, `/calm-home-bundle` → `/home-base` (301).
 
 ## One-time setup (about 30 minutes, in this order)

@@ -363,7 +363,7 @@ def build():
     for page, c in CAT['checkouts'].items():
         if (B / f'{page}.html').exists() and page not in pages and page not in ('allowance-checkout', 'homeschool-checkout'):
             name = P[c['product']]['name']
-            write(page, f'{name} | SparkGumbo', block(f'{page}.html') + checkout_widget(page))
+            write(page, c.get('title') or f'{name} | SparkGumbo', block(f'{page}.html') + checkout_widget(page), c.get('desc', ''))
             write(page + '-thanks', f'Your {name}', thanks(block(f'{page}-thanks.html')), noindex=True)
 
     # --- blog

@@ -23,7 +23,8 @@
     "moneyclub":    {"name": "Money Club Complete System", "price": 2900, "files": [["Money Club Complete System (zip)", "Money-Club-Complete-System.zip"]]},
     "sgpack":       {"name": "Savings Goals and Giving Pack", "price": 700, "files": [["Savings Goals and Giving Pack", "Savings-Goals-and-Giving-Pack.pdf"]]},
     "studyhall":    {"name": "Study Hall Complete System", "price": 2700, "files": [["Study Hall Complete System (zip)", "Study-Hall-Complete-System.zip"]]},
-    "lifeskills":   {"name": "Life Skills Pack", "price": 900, "files": [["Life Skills Pack", "Life-Skills-Pack.pdf"]]}
+    "lifeskills":   {"name": "Life Skills Pack", "price": 900, "files": [["Life Skills Pack", "Life-Skills-Pack.pdf"]]},
+    "plants":       {"name": "Plants, Cells and Energy", "price": 500, "files": [["Plants, Cells and Energy", "Plants-Cells-and-Energy.pdf"]]}
   },
   "checkouts": {
     "truce-checkout":          {"product": "truce", "bump": "rewardpack", "next": "/truce-upgrade", "theme": "truce"},
@@ -43,7 +44,8 @@
     "money-club":              {"product": "moneyclub", "next": "/money-club-thanks"},
     "savings-and-giving":      {"product": "sgpack", "next": "/savings-and-giving-thanks"},
     "study-hall":              {"product": "studyhall", "next": "/study-hall-thanks"},
-    "life-skills":             {"product": "lifeskills", "next": "/life-skills-thanks"}
+    "life-skills":             {"product": "lifeskills", "next": "/life-skills-thanks"},
+    "plants-cells-energy":     {"product": "plants", "next": "/plants-cells-energy-thanks", "title": "Photosynthesis Worksheets for Two Ages | SparkGumbo", "desc": "Printable homeschool science set: photosynthesis and cellular respiration for ages 9 to 12, coloring and tracing for ages 4 to 6. Answer key included. $5."}
   },
   "upsells": {
     "truce-upgrade":            {"product": "screentime-truce", "after": ["truce-checkout"], "yes": "/truce-thanks", "no": "/truce-teen-offer"},
