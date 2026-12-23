@@ -288,7 +288,32 @@ BLOG_OPTIN = ('<aside class="sgpost-optin optin" data-src="blog-{slug}"><h2>Get 
               '<p class="fine">We\'ll email you new printables now and then.</p></div></aside>')
 
 
+ROBUX_OPTIN = ('<aside class="sgpost-optin sgpost-optin-mid sgpost-robux optin" data-src="blog-{slug}-robux">'
+               '<img src="/m/cdn/robux-rules-preview.jpg" alt="Preview of the Our Family Robux Rules printable" width="816" height="1056" loading="lazy" decoding="async" style="float:right;width:120px;height:auto;margin:0 0 10px 16px;border-radius:8px;box-shadow:0 2px 10px rgba(31,42,68,.15)">'
+               '<p class="t">Free printable: our family Robux rules</p>'
+               '<p>One page you fill in together: how Robux comes in, what happens before a purchase, the safety rules, and the parent settings. Sign it and hang it by the screen.</p>'
+               '<form class="sg-optin" novalidate style="clear:both"><label class="sr" for="em-blog-{slug}-robux">Email</label><div class="row">'
+               '<input type="text" name="first_name" placeholder="First name (optional)" autocomplete="given-name">'
+               '<input id="em-blog-{slug}-robux" type="email" name="email_address" placeholder="Your email" required autocomplete="email">'
+               '<button type="submit">Send me the Robux rules</button></div>'
+               '<p class="fine">You\'ll also get occasional emails from SparkGumbo with new printables and ideas. Unsubscribe any time. See our <a href="/privacy-policy">privacy policy</a>.</p>'
+               '<p class="err" hidden>Please enter a valid email address.</p></form>'
+               '<div class="done" hidden><p><b>Thanks! Your printable is ready.</b></p>'
+               '<a class="btn" href="/m/cdn/Robux-Rules-Free-Printable.pdf" target="_blank" rel="noopener">Download the Robux rules (PDF)</a>'
+               '<p class="fine">We\'ll email you new printables now and then.</p></div></aside>')
+
+
+def robux_post(slug):
+    return 'robux' in slug or 'roblox' in slug
+
+
 def mid_optin(body, slug):
+    if robux_post(slug):
+        # Robux posts: the Robux rules printable sits near the top, before the first section heading
+        pos = body.find('<h2')
+        if pos < 0:
+            return body
+        return body[:pos] + ROBUX_OPTIN.format(slug=slug) + body[pos:]
     # Second sign-up box partway through the post (before the 3rd section heading), so readers see the offer without scrolling to the end
     idx, pos = 0, -1
     for _ in range(3):
@@ -317,6 +342,9 @@ def build():
     # IndexNow key file (Bing etc.), see functions/api/indexnow.js
     key = (ROOT / 'src' / 'indexnow-key.txt').read_text().strip()
     (OUT / (key + '.txt')).write_text(key)
+    (OUT / 'm' / 'cdn').mkdir(parents=True, exist_ok=True)
+    for f in ('Robux-Rules-Free-Printable.pdf', 'robux-rules-preview.jpg'):
+        shutil.copyfile(ROOT / 'src' / 'media' / f, OUT / 'm' / 'cdn' / f)
     (ROOT / 'functions' / '_lib' / 'catalog.json').write_text(json.dumps(CAT, indent=1))
 
     hdr = block('funnel-header.html').replace('https://cdn.jsdelivr.net/gh/nous-origin/sparkgumbo-media@85f4365/brand/logo-header.svg', '/logo-header.svg')
