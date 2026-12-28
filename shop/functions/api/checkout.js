@@ -26,6 +26,14 @@ export async function onRequestPost({ request, env }) {
 
   const keys = [cfg.product];
   if (cfg.bump && body.bump) keys.push(cfg.bump);
+  // Never take money for a product whose download is not in the bucket. A storage error does not block the sale.
+  for (const [, file] of env.FILES ? keys.flatMap((k) => catalog.products[k].files) : []) {
+    const found = await env.FILES.head(file).catch(() => true);
+    if (!found) {
+      console.error('missing product file', file);
+      return fail('Checkout could not start.', 503);
+    }
+  }
   const hasUpsell = Object.values(catalog.upsells).some((u) => u.after.includes(page));
   const base = origin(request, env);
   const promo = promoFor(body.code, cfg.product);

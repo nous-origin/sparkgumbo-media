@@ -338,6 +338,14 @@ def mid_optin(body, slug):
     return body[:pos] + box + body[pos:]
 
 
+# Search title, description and share image for product pages that have their own
+PRODUCT_SEO = {
+    'earn-screen-time-kit': ('Earn Screen Time Kit: Chore Charts for Kids | SparkGumbo',
+                             'Printable chore charts for kids to earn screen time, ages 4 to teen, with minute tickets, a wall sign and a family deal. $4 instant download.',
+                             SITE + '/m/cdn/earn-kit-cover.jpg'),
+}
+
+
 # ================================================================ build
 def build():
     if OUT.exists():
@@ -356,7 +364,8 @@ def build():
     key = (ROOT / 'src' / 'indexnow-key.txt').read_text().strip()
     (OUT / (key + '.txt')).write_text(key)
     (OUT / 'm' / 'cdn').mkdir(parents=True, exist_ok=True)
-    for f in ('Robux-Rules-Free-Printable.pdf', 'robux-rules-preview.jpg', 'Earn-Screen-Time-Chart-Free.pdf', 'earn-screen-time-preview.jpg'):
+    for f in ('Robux-Rules-Free-Printable.pdf', 'robux-rules-preview.jpg', 'Earn-Screen-Time-Chart-Free.pdf', 'earn-screen-time-preview.jpg',
+              'earn-kit-cover.jpg', 'earn-kit-inside.jpg', 'earn-kit-card.jpg'):
         shutil.copyfile(ROOT / 'src' / 'media' / f, OUT / 'm' / 'cdn' / f)
     (ROOT / 'functions' / '_lib' / 'catalog.json').write_text(json.dumps(CAT, indent=1))
 
@@ -404,7 +413,8 @@ def build():
     for page, c in CAT['checkouts'].items():
         if (B / f'{page}.html').exists() and page not in pages and page not in ('allowance-checkout', 'homeschool-checkout'):
             name = P[c['product']]['name']
-            write(page, f'{name} | SparkGumbo', block(f'{page}.html') + checkout_widget(page))
+            title, desc, image = PRODUCT_SEO.get(page, (f'{name} | SparkGumbo', '', ''))
+            write(page, title, block(f'{page}.html') + checkout_widget(page), desc, image=image)
             write(page + '-thanks', f'Your {name}', thanks(block(f'{page}-thanks.html')), noindex=True)
 
     # --- blog

@@ -238,6 +238,16 @@
      "Life-Skills-Pack.pdf"
     ]
    ]
+  },
+  "earnkit": {
+   "name": "Earn Screen Time Kit",
+   "price": 400,
+   "files": [
+    [
+     "Earn Screen Time Kit",
+     "Earn-Screen-Time-Kit.pdf"
+    ]
+   ]
   }
  },
  "checkouts": {
@@ -319,6 +329,10 @@
   "life-skills": {
    "product": "lifeskills",
    "next": "/life-skills-thanks"
+  },
+  "earn-screen-time-kit": {
+   "product": "earnkit",
+   "next": "/earn-screen-time-kit-thanks"
   }
  },
  "upsells": {
