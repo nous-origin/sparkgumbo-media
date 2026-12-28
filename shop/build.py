@@ -303,17 +303,30 @@ ROBUX_OPTIN = ('<aside class="sgpost-optin sgpost-optin-mid sgpost-robux optin" 
                '<p class="fine">We\'ll email you new printables now and then.</p></div></aside>')
 
 
+EST_OPTIN = (ROBUX_OPTIN.replace('sgpost-robux', 'sgpost-est').replace('-robux', '-est')
+             .replace('robux-rules-preview.jpg', 'earn-screen-time-preview.jpg')
+             .replace('Preview of the Our Family Robux Rules printable', 'Preview of the Earn Your Screen Time chart')
+             .replace('Free printable: our family Robux rules', 'Free printable: earn your screen time chart')
+             .replace('One page you fill in together: how Robux comes in, what happens before a purchase, the safety rules, and the parent settings. Sign it and hang it by the screen.',
+                      'A one-page weekly chore chart: kids do a job, a grown-up checks it, and they color in a bar of screen time. You set the minutes and the daily max.')
+             .replace('Send me the Robux rules', 'Send me the chart')
+             .replace('Robux-Rules-Free-Printable.pdf', 'Earn-Screen-Time-Chart-Free.pdf')
+             .replace('Download the Robux rules (PDF)', 'Download the chart (PDF)'))
+FREEBIE_POSTS = {'earn-screen-time-chart': EST_OPTIN}
+
+
 def robux_post(slug):
     return 'robux' in slug or 'roblox' in slug
 
 
 def mid_optin(body, slug):
-    if robux_post(slug):
-        # Robux posts: the Robux rules printable sits near the top, before the first section heading
+    box = FREEBIE_POSTS.get(slug) or (ROBUX_OPTIN if robux_post(slug) else None)
+    if box:
+        # Posts with their own free printable: that sign-up sits near the top, before the first section heading
         pos = body.find('<h2')
         if pos < 0:
             return body
-        return body[:pos] + ROBUX_OPTIN.format(slug=slug) + body[pos:]
+        return body[:pos] + box.format(slug=slug) + body[pos:]
     # Second sign-up box partway through the post (before the 3rd section heading), so readers see the offer without scrolling to the end
     idx, pos = 0, -1
     for _ in range(3):
@@ -343,7 +356,7 @@ def build():
     key = (ROOT / 'src' / 'indexnow-key.txt').read_text().strip()
     (OUT / (key + '.txt')).write_text(key)
     (OUT / 'm' / 'cdn').mkdir(parents=True, exist_ok=True)
-    for f in ('Robux-Rules-Free-Printable.pdf', 'robux-rules-preview.jpg'):
+    for f in ('Robux-Rules-Free-Printable.pdf', 'robux-rules-preview.jpg', 'Earn-Screen-Time-Chart-Free.pdf', 'earn-screen-time-preview.jpg'):
         shutil.copyfile(ROOT / 'src' / 'media' / f, OUT / 'm' / 'cdn' / f)
     (ROOT / 'functions' / '_lib' / 'catalog.json').write_text(json.dumps(CAT, indent=1))
 
