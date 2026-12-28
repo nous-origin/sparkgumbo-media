@@ -23,7 +23,8 @@
     "moneyclub":    {"name": "Money Club Complete System", "price": 2900, "files": [["Money Club Complete System (zip)", "Money-Club-Complete-System.zip"]]},
     "sgpack":       {"name": "Savings Goals and Giving Pack", "price": 700, "files": [["Savings Goals and Giving Pack", "Savings-Goals-and-Giving-Pack.pdf"]]},
     "studyhall":    {"name": "Study Hall Complete System", "price": 2700, "files": [["Study Hall Complete System (zip)", "Study-Hall-Complete-System.zip"]]},
-    "lifeskills":   {"name": "Life Skills Pack", "price": 900, "files": [["Life Skills Pack", "Life-Skills-Pack.pdf"]]}
+    "lifeskills":   {"name": "Life Skills Pack", "price": 900, "files": [["Life Skills Pack", "Life-Skills-Pack.pdf"]]},
+    "earnkit":      {"name": "Earn Screen Time Kit", "price": 400, "files": [["Earn Screen Time Kit", "Earn-Screen-Time-Kit.pdf"]]}
   },
   "checkouts": {
     "truce-checkout":          {"product": "truce", "bump": "rewardpack", "next": "/truce-upgrade", "theme": "truce"},
@@ -43,7 +44,8 @@
     "money-club":              {"product": "moneyclub", "next": "/money-club-thanks"},
     "savings-and-giving":      {"product": "sgpack", "next": "/savings-and-giving-thanks"},
     "study-hall":              {"product": "studyhall", "next": "/study-hall-thanks"},
-    "life-skills":             {"product": "lifeskills", "next": "/life-skills-thanks"}
+    "life-skills":             {"product": "lifeskills", "next": "/life-skills-thanks"},
+    "earn-screen-time-kit":    {"product": "earnkit", "next": "/earn-screen-time-kit-thanks"}
   },
   "upsells": {
     "truce-upgrade":            {"product": "screentime-truce", "after": ["truce-checkout"], "yes": "/truce-thanks", "no": "/truce-teen-offer"},
